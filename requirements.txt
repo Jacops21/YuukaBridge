@@ -1,0 +1,15 @@
+altgraph==0.17.5
+certifi==2026.11.20
+charset-normalizer==3.5.3
+idna==3.22
+packaging==26.4
+pefile==2024.8.26
+pillow==13.0.0
+pyinstaller-hooks-contrib==2026.11
+PySide6_Essentials==6.12.1
+pywin32==312
+pywin32-ctypes==0.2.3
+requests==2.34.2
+setuptools==84.2.1
+shiboken6==6.12.1
+urllib3==2.8.1

@@ -1,0 +1,1238 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>YuukaBridge • Разбор проекта</title>
+<style>body{background:#f4f8f6;color:#18392f;font:17px/1.63 'Segoe UI',sans-serif;margin:auto;max-width:900px;padding:4vw}header{background:#10483f;color:white;padding:6%;border-radius:24px}header svg{width:85px;height:85px;float:right}h1{font-size:clamp(28px,5vw,45px);line-height:1.13;margin:20px 0}h2{font-size:28px;line-height:1.2;margin:50px 0 15px}h3{margin-top:30px}b,summary,a{color:#185f52}nav{display:flex;gap:14px;flex-wrap:wrap;margin:25px 0}code,pre{font:15px/1.6 Consolas,monospace}code{color:#234fa2;overflow-wrap:anywhere}pre{padding:18px;background:#102e2a;color:#ecfff8;overflow:auto;max-height:70vh;border-radius:12px}i{color:#84b1a7;user-select:none}details,aside{background:white;border-radius:12px;padding:16px;margin:12px 0}summary{cursor:pointer;font-weight:bold}aside{border-left:5px solid #4587d9}td,th{text-align:left;padding:10px;border-bottom:1px solid #cee2d8}table{border-collapse:collapse;width:100%}small{letter-spacing:2px;color:#b1ead4}@media print{pre{white-space:pre-wrap;max-height:none}details{break-inside:avoid}}</style>
+<header><svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
+<defs>
+<linearGradient id="hair" x2="0.22" y2="1"><stop stop-color="#ecff9a"/><stop offset=".48" stop-color="#a9e85b"/><stop offset="1" stop-color="#31b48b"/></linearGradient>
+<linearGradient id="iris" x2="0" y2="1"><stop stop-color="#522435"/><stop offset=".55" stop-color="#ac542b"/><stop offset="1" stop-color="#ffde59"/></linearGradient>
+</defs>
+<g stroke="#183848" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<path fill="url(#hair)" d="M19 54Q19 17 55 15Q77 0 94 24Q114 33 111 70L115 98L109 96Q114 112 102 121L75 112H44Q20 131 15 109L11 99Q19 88 19 54Z"/>
+<path fill="#ffdbbd" stroke-width="3" d="M29 70L2 60Q8 86 31 88ZM99 70L126 60Q120 86 97 88Z"/>
+<path fill="#ec9988" stroke="none" d="M23 74L9 67L23 82ZM105 74L119 67L105 82Z"/>
+<path fill="#fff1d9" d="M21 71Q18 34 64 34Q110 34 107 71L103 90Q97 111 64 115Q32 112 25 90Z"/>
+</g>
+<g fill="#ff9991" opacity=".65"><ellipse cx="37" cy="91" rx="9" ry="4"/><ellipse cx="91" cy="91" rx="9" ry="4"/></g>
+<g id="eye"><rect x="36" y="67" width="15" height="20" rx="7.5" fill="url(#iris)" stroke="#21344c" stroke-width="2.8"/><path d="M33 66Q42 63 51 67" stroke="#21344c" fill="none" stroke-width="4.6" stroke-linecap="round"/><circle cx="40.5" cy="71.5" r="3.3" fill="white"/></g>
+<g transform="translate(128 0) scale(-1 1)"><rect x="36" y="67" width="15" height="20" rx="7.5" fill="url(#iris)" stroke="#21344c" stroke-width="2.8"/><path d="M33 66Q42 63 51 67" stroke="#21344c" fill="none" stroke-width="4.6" stroke-linecap="round"/><circle cx="46" cy="71.5" r="3.3" fill="white"/></g>
+<path d="M56 94Q59 99 64 94Q69 99 72 94" fill="none" stroke="#663343" stroke-width="3" stroke-linecap="round"/>
+<path d="M16 62Q12 23 49 14Q76 5 97 22Q118 40 108 67L104 99Q97 88 94 58Q76 56 70 34Q54 36 61 55Q44 48 53 30Q39 34 41 54L29 59Q34 84 22 101Q16 90 21 65L14 67Z" fill="url(#hair)" stroke="#183848" stroke-width="3.6" stroke-linejoin="round"/>
+<path d="M30 43L35 38M42 34L45 33M56 31L65 30" stroke="#f8ffcf" stroke-width="4" stroke-linecap="round"/>
+<g transform="translate(99 30) rotate(23)" stroke="#142949" stroke-width="3" stroke-linejoin="round">
+<path fill="#2044a0" d="M-1 0Q-26 -21 -25 -7L-21 12Q-20 19 0 5Q19 20 20 11L23 -9Q22 -19 -1 0Z"/>
+<path fill="#ffe057" stroke-width="2" d="M0 -12L4 -4L13 -3L6 3L8 12L0 8L-8 12L-6 3L-13 -3L-4 -4Z"/></g>
+<path fill="#ffe562" stroke="#996129" stroke-width="1" d="M31 33L34 40L42 42L35 46L34 54L29 48L21 49L26 42L24 35L30 38Z"/>
+<path d="M64 35Q68 27 76 33Q83 40 79 46" fill="none" stroke="#e0ffa8" stroke-width="3.5" stroke-linecap="round"/>
+</svg><small>YUUKABRIDGE   /   01</small><h1>Путь одного анонса</h1>Как текст Юки и фотография лисы попадают из Discord в Telegram. Разбор для тех, кто уже знаком с C и C++.</header>
+<nav><a href="#path">Путь поста</a><a href="#py">Python и C++</a><a href="#rules">Фильтр</a><a href="#db">Память</a><a href="#net">Сеть</a><a href="#qt">Окно</a><a href="#keys">Настройки</a><a href="#test">Тесты</a></nav>
+<aside>Начни с первого раздела и функции <code>matches</code>. Остальные главы можно открывать по мере интереса. Под главами есть сворачиваемые листинги из этой сборки. Страница работает без интернета и не запускает код.</aside>
+<h2 id="path">01 · Откуда берётся пост</h2>
+<p>Представь, что в канале уже 40 записей. Ты нажимаешь «Проверить». Приложение выясняет, куда Telegram-бот может писать, читает историю Discord и показывает пример. Пока оно ничего не отправляет. После «Запустить» оно ещё раз сверяет бота и канал и запоминает номер последнего сообщения. Назовём его 40. В настоящем Discord ID гораздо длиннее.</p>
+<pre>Discord        #41   &lt;@&amp;123&gt; В **17:10** стрим!! + URL + fox.jpg
+    ↓ history()      Список сообщений, новые сверху
+    ↓ scan()         Сортировка, проверка ID и возраста
+    ↓ matches()      Автор, тип сообщения и ссылка
+    ↓ prepare()      В &lt;b&gt;17:10&lt;/b&gt; стрим!! + URL
+    ↓ download()     Байты fox.jpg
+    ↓ SQLite         #41 → результат пока неизвестен
+    ↓ sendPhoto      Текст и фото в одном запросе
+Telegram       #87   Ответ с ID публикации
+    ↓ SQLite         #41 → #87 и отпечаток содержимого</pre>
+<p>Через 15 секунд в истории снова встречается №41. Его отпечаток тот же, поэтому повторная отправка не нужна. Юка исправляет время на 17:20. Теперь отпечаток изменился, и программа передаёт Telegram номер 87 для редактирования. Время в тексте не используется как таймер. Для проверки реального старта эфира потребовался бы отдельный источник событий Twitch.</p>
+<p>Здесь применяется опрос по HTTP. Discord возвращает структурированные данные JSON. Поэтому картинка со скриншота нужна была нам для понимания формата анонса. Само приложение не читает экран, ему не требуется открытый Discord. При небольшом числе анонсов повторное чтение последних 100 записей даёт простой способ увидеть правки. Цена решения — задержка и ограниченное окно истории. Пост, появившийся и исчезнувший между проверками, можно пропустить.</p>
+<h2 id="py">02 · Как читать Python после C++</h2>
+<table><tr><th>В файлах</th><th>Примерная аналогия и отличие</th></tr>
+<tr><td><code>def matches(m, cfg):</code></td><td>Определение функции. Двоеточие начинает блок, отступ задаёт границы. Типы проверяются во время выполнения.</td></tr>
+<tr><td><code>m['author']['id']</code></td><td>Два поиска в словарях. Как два вызова map.at(). Отсутствие обязательного ключа вызывает KeyError. Для необязательного ключа есть m.get('type', 0).</td></tr>
+<tr><td><code>@dataclass(frozen=True)</code></td><td>Похож на struct Config с автоматически сгенерированным конструктором и сравнением. После создания присваивать полям новые значения нельзя. Аннотация str сама не проверяет ввод.</td></tr>
+<tr><td><code>self</code> и <code>__init__</code></td><td>Явный параметр экземпляра наподобие this и метод инициализации. При вызове api.check() Python сам подставляет api первым аргументом.</td></tr>
+<tr><td><code>a = b</code></td><td>Имена могут ссылаться на один объект. Два имени списка увидят одну мутацию. Указательной арифметики здесь нет. Строки неизменяемы.</td></tr>
+<tr><td><code>None</code></td><td>Специальное значение отсутствия результата. Проверяем через is None. Пустая строка и ноль тоже ложны в условии, но смысл у них другой.</td></tr>
+<tr><td><code>with</code> и <code>finally</code></td><td>Напоминают управление ресурсами через RAII. Менеджер контекста определяет, что произойдёт при выходе. У SQLite with завершает транзакцию, а саму базу закрывает отдельный close().</td></tr>
+<tr><td><code>lambda x: int(x['id'])</code></td><td>Анонимная функция, которая возвращает ключ сортировки. Строки «10» и «9» сравниваются лексикографически, поэтому сначала переводим их в числа.</td></tr>
+<tr><td><code>**словарь</code></td><td>В вызове Config раскрывает пары как именованные аргументы. Звёздочки в тексте Discord — отдельная договорённость форматирования.</td></tr></table>
+<h2 id="rules">03 · Фильтр и преобразование</h2>
+<p>В <code>bridge.py</code> класс Config собирает настройки для одного запуска. Метод validate отбрасывает очевидные ошибки вроде ссылки вместо ID. Проверить, действителен ли токен, может только соответствующий сервис.</p>
+<p>Функция <code>matches</code> получает один словарь и конфигурацию. Ранний return False отбрасывает неподходящие типы, вебхуки и чужих авторов. Пустой ник разрешает все оставшиеся сообщения. Иначе регулярное выражение ищет ссылку с точным ником. Флаг re.I игнорирует регистр. Проверка символа после ника не даёт перепутать yuukasan_ и yuukasan_2. Любой подходящий URL считается анонсом, даже если на самом деле речь о переносе стрима.</p>
+<p><code>render</code> убирает служебные упоминания, заменяет эмодзи сервера на их названия и экранирует пользовательский текст. Если автор напишет &lt;b&gt; буквально, Telegram должен показать эти символы. Только после экранирования вставляем собственные теги для пар **. Это ограниченный набор правил, вложенная разметка и кодовые блоки могут отображаться иначе.</p>
+<p><code>prepare</code> проверяет длину и формат файла. Для фото текст должен поместиться в подпись. Большой пост нельзя молча обрезать. Отправка двумя сообщениями потребовала бы хранить два результата, обрабатывать частичный успех и обновлять обе части. Поэтому в первой версии неподходящий пост остаётся для ручной обработки.</p>
+<h2 id="db">04 · Почему нужна база</h2>
+<p>Глобальная переменная исчезнет после закрытия EXE. SQLite хранит две таблицы в одном локальном файле. В <code>cursor</code> лежит граница просмотренной истории. В <code>sent</code> — связь между исходником и результатом. Ключ маршрута содержит канал Discord, числовой ID канала Telegram и ID Telegram-бота. Составной ключ (route, src) запрещает две строки для одного исходника в одном маршруте.</p>
+<p>Discord включает время в старшие биты ID. Выражение <code>(int(src) &gt;&gt; 22) + 1420070400000</code> даёт миллисекунды Unix. Сдвиг знаком по C. В Python целые числа не переполняются на границе 32 бит. Время компьютера важно для проверки давности. Граница в шесть часов выбрана для защиты от запоздалых анонсов.</p>
+<p>Метод <code>deliver</code> вычисляет SHA-256 по подготовленному тексту и ID вложения. Подписанный адрес картинки может меняться, хотя сама картинка остаётся прежней. Поэтому сравниваем ID. Префикс m или t помогает отличить медиа от текста. Токены таким способом не хранятся.</p>
+<table><tr><th>Что произошло</th><th>Решение</th></tr><tr><td>Записи нет, пост свежий</td><td>Записать NULL перед отправкой, затем заменить на ID из ответа.</td></tr><tr><td>Telegram явно отклонил запрос 4xx</td><td>Снять незавершённую запись. Граница остаётся перед проблемным постом для повторной попытки. При 429 учитывается пауза.</td></tr><tr><td>Соединение пропало после отправки</td><td>NULL остаётся. Возможно, Telegram уже создал пост. Приоритет отдан защите от дублей, иногда потребуется ручная публикация.</td></tr><tr><td>ID известен и текст изменился</td><td>Если включены правки, обратиться к существующему сообщению. При ошибке старый отпечаток сохранится.</td></tr></table>
+<p>Локальная транзакция не может одновременно зафиксировать изменение на чужом сервере. Поэтому здесь нет абсолютной гарантии доставки ровно один раз. Удаление поста на одной площадке не удаляет его на другой. Редактирование, убравшее ссылку, перестаёт проходить фильтр.</p>
+<details><summary>Читать bridge.py · 165 строк</summary><pre><i>  1</i>  &quot;&quot;&quot;Правила отбора и журнал доставки. Здесь нет Qt и HTTP.&quot;&quot;&quot;
+<i>  2</i>  import hashlib
+<i>  3</i>  import html
+<i>  4</i>  import re
+<i>  5</i>  import sqlite3
+<i>  6</i>  import time
+<i>  7</i>  from dataclasses import dataclass
+<i>  8</i>  
+<i>  9</i>  SAMPLE = &quot;&quot;&quot;&lt;@&amp;123456789&gt; В **17:10 по МСК** стрим!! Очень хочется дальше собирать Шрека, в планах закончить его сегодня :D
+<i> 10</i>  
+<i> 11</i>  📺 Твич – https://www.twitch.tv/yuukasan_
+<i> 12</i>  💗 ЮкаДроп (предложка) – https://t.me/yuukadrop_bot&quot;&quot;&quot;
+<i> 13</i>  
+<i> 14</i>  
+<i> 15</i>  class Problem(Exception):
+<i> 16</i>      &quot;&quot;&quot;Только безопасные для журнала сообщения.&quot;&quot;&quot;
+<i> 17</i>  
+<i> 18</i>  
+<i> 19</i>  class Rejected(Problem):
+<i> 20</i>      &quot;&quot;&quot;Сервер явно отказал в запросе.&quot;&quot;&quot;
+<i> 21</i>  
+<i> 22</i>  
+<i> 23</i>  @dataclass(frozen=True)
+<i> 24</i>  class Config:
+<i> 25</i>      discord: str
+<i> 26</i>      channel: str
+<i> 27</i>      author: str
+<i> 28</i>      telegram: str
+<i> 29</i>      target: str
+<i> 30</i>      twitch: str
+<i> 31</i>      media: bool = True
+<i> 32</i>      edits: bool = True
+<i> 33</i>      clean: bool = True
+<i> 34</i>      catchup: bool = False
+<i> 35</i>  
+<i> 36</i>      reverse: bool = False
+<i> 37</i>      role: str = &#x27;&#x27;
+<i> 38</i>      live: bool = False
+<i> 39</i>  
+<i> 40</i>      def validate(self):
+<i> 41</i>          if self.reverse and not self.twitch:
+<i> 42</i>              raise Problem(&#x27;Укажи ник Twitch для отбора анонсов.&#x27;)
+<i> 43</i>          if self.reverse and self.role and not re.fullmatch(r&#x27;[0-9]{15,20}&#x27;,self.role):
+<i> 44</i>              raise Problem(&#x27;ID роли должен быть числом.&#x27;)
+<i> 45</i>          for value in ((self.channel,) if self.reverse else (self.channel, self.author)):
+<i> 46</i>              if not re.fullmatch(r&#x27;[0-9]{15,20}&#x27;, value):
+<i> 47</i>                  raise Problem(&#x27;Нужны числовые ID канала Discord и автора.&#x27;)
+<i> 48</i>          if not re.fullmatch(r&#x27;[\w.-]{30,}&#x27;, self.discord, re.ASCII):
+<i> 49</i>              raise Problem(&#x27;Проверь токен Discord-бота.&#x27;)
+<i> 50</i>          if not re.fullmatch(r&#x27;\d+:[\w-]{25,}&#x27;, self.telegram, re.ASCII):
+<i> 51</i>              raise Problem(&#x27;Проверь токен Telegram-бота.&#x27;)
+<i> 52</i>          if not re.fullmatch(r&#x27;@[a-zA-Z0-9_]{5,32}|-100\d+&#x27;, self.target):
+<i> 53</i>              raise Problem(&#x27;Канал Telegram указывается как @имя или -100…&#x27;)
+<i> 54</i>          if self.twitch and not re.fullmatch(r&#x27;[a-zA-Z0-9_]{1,25}&#x27;, self.twitch):
+<i> 55</i>              raise Problem(&#x27;Введи только ник Twitch без ссылки.&#x27;)
+<i> 56</i>  
+<i> 57</i>  
+<i> 58</i>  def matches(m, cfg):
+<i> 59</i>      if (m.get(&#x27;type&#x27;, 0) not in (0, 19) or m.get(&#x27;webhook_id&#x27;)
+<i> 60</i>              or m[&#x27;author&#x27;][&#x27;id&#x27;] != cfg.author):
+<i> 61</i>          return False
+<i> 62</i>      if not cfg.twitch:
+<i> 63</i>          return True
+<i> 64</i>      pattern = r&#x27;https?://(?:www\.|m\.)?twitch\.tv/&#x27; + re.escape(cfg.twitch)
+<i> 65</i>      return bool(re.search(pattern + r&#x27;/?(?=$|[\s?#&gt;)!,.:])&#x27;, m[&#x27;content&#x27;], re.I))
+<i> 66</i>  
+<i> 67</i>  
+<i> 68</i>  def render(raw, clean=True):
+<i> 69</i>      if clean:
+<i> 70</i>          raw = re.sub(r&#x27;&lt;@(?:[&amp;!]?)\d+&gt;|@(?:everyone|here)\b&#x27;, &#x27;&#x27;, raw)
+<i> 71</i>      raw = re.sub(r&#x27;&lt;a?:(\w+):\d+&gt;&#x27;, r&#x27;:\1:&#x27;, raw).strip()
+<i> 72</i>      safe = html.escape(raw, quote=False)
+<i> 73</i>      return re.sub(r&#x27;\*\*(.+?)\*\*&#x27;, r&#x27;&lt;b&gt;\1&lt;/b&gt;&#x27;, safe, flags=re.S)
+<i> 74</i>  
+<i> 75</i>  
+<i> 76</i>  def prepare(m, cfg):
+<i> 77</i>      body = render(m[&#x27;content&#x27;], cfg.clean)
+<i> 78</i>      files = m.get(&#x27;attachments&#x27;, []) if cfg.media else []
+<i> 79</i>      if len(files) &gt; 1:
+<i> 80</i>          raise Problem(&#x27;Несколько вложений. Нужна ручная публикация.&#x27;)
+<i> 81</i>      if not files and not body:
+<i> 82</i>          raise Problem(&#x27;Пустой пост. Проверь Message Content Intent.&#x27;)
+<i> 83</i>      if len(html.unescape(re.sub(&#x27;&lt;/?b&gt;&#x27;, &#x27;&#x27;, body))) &gt; 4096:
+<i> 84</i>          raise Problem(&#x27;Текст длиннее 4096 символов.&#x27;)
+<i> 85</i>      if files and len(html.unescape(re.sub(&#x27;&lt;/?b&gt;&#x27;, &#x27;&#x27;, body))) &gt; 1024:
+<i> 86</i>          raise Problem(&#x27;Подпись длиннее 1024 символов.&#x27;)
+<i> 87</i>      file = files[0] if files else None
+<i> 88</i>      if file and file.get(&#x27;content_type&#x27;,&#x27;&#x27;).split(&#x27;;&#x27;)[0] not in (
+<i> 89</i>              &#x27;image/png&#x27;, &#x27;image/jpeg&#x27;, &#x27;image/gif&#x27;, &#x27;video/mp4&#x27;):
+<i> 90</i>          raise Problem(&#x27;Поддерживаются JPG, PNG, GIF и MP4.&#x27;)
+<i> 91</i>      return body, file
+<i> 92</i>  
+<i> 93</i>  
+<i> 94</i>  class Relay:
+<i> 95</i>      def __init__(self, path, key, cfg, api, log):
+<i> 96</i>          self.db = sqlite3.connect(path)
+<i> 97</i>          self.db.execute(&#x27;&#x27;&#x27;CREATE TABLE IF NOT EXISTS sent(
+<i> 98</i>              route TEXT, src TEXT, dest INTEGER, digest TEXT, PRIMARY KEY(route,src))&#x27;&#x27;&#x27;)
+<i> 99</i>          self.db.execute(&#x27;CREATE TABLE IF NOT EXISTS cursor(route TEXT PRIMARY KEY, last INTEGER)&#x27;)
+<i>100</i>          self.key, self.cfg, self.api, self.log = key, cfg, api, log
+<i>101</i>          row = self.db.execute(&#x27;SELECT last FROM cursor WHERE route=?&#x27;, (key,)).fetchone()
+<i>102</i>          self.last = row[0] if row else None
+<i>103</i>  
+<i>104</i>      def scan(self, messages, first=False, stopped=lambda: False):
+<i>105</i>          batch = sorted(messages, key=lambda x: int(x[&#x27;id&#x27;]))
+<i>106</i>          if not batch:
+<i>107</i>              return
+<i>108</i>          top = int(batch[-1][&#x27;id&#x27;])
+<i>109</i>          if self.last is None or (first and not self.cfg.catchup):
+<i>110</i>              self.last = max(self.last or 0, top)
+<i>111</i>              self.log(&#x27;История пропущена. Жду новые анонсы.&#x27;)
+<i>112</i>          if len(batch) == 100 and int(batch[0][&#x27;id&#x27;]) &gt; self.last:
+<i>113</i>              self.log(&#x27;Разрыв истории. Доступны только последние 100 сообщений.&#x27;)
+<i>114</i>          retry = top
+<i>115</i>          for m in batch:
+<i>116</i>              if stopped():
+<i>117</i>                  return
+<i>118</i>              src = m[&#x27;id&#x27;]
+<i>119</i>              row = self.db.execute(&#x27;SELECT dest,digest FROM sent WHERE route=? AND src=?&#x27;,
+<i>120</i>                                    (self.key, src)).fetchone()
+<i>121</i>              fresh = int(src) &gt; self.last and (
+<i>122</i>                  time.time() - ((int(src) &gt;&gt; 22) + 1420070400000)/1000 &lt;= 21600)
+<i>123</i>              if row and row[0] is None:
+<i>124</i>                  if first:
+<i>125</i>                      self.log(f&#x27;Проверь Telegram вручную • Discord {src}. Повтор заблокирован.&#x27;)
+<i>126</i>                  continue
+<i>127</i>              if (not row and not fresh) or (row and not self.cfg.edits):
+<i>128</i>                  continue
+<i>129</i>              if not matches(m, self.cfg):
+<i>130</i>                  continue
+<i>131</i>              try:
+<i>132</i>                  self.deliver(m, row)
+<i>133</i>              except Problem as error:
+<i>134</i>                  self.log(f&#x27;{src} • {error}&#x27;)
+<i>135</i>                  if not row:
+<i>136</i>                      retry = min(retry, int(src) - 1)
+<i>137</i>          self.last = max(self.last, retry)
+<i>138</i>          with self.db:
+<i>139</i>              self.db.execute(&#x27;REPLACE INTO cursor VALUES(?,?)&#x27;, (self.key, self.last))
+<i>140</i>  
+<i>141</i>      def deliver(self, m, row):
+<i>142</i>          src = m[&#x27;id&#x27;]
+<i>143</i>          body, file = prepare(m, self.cfg)
+<i>144</i>          stamp = hashlib.sha256((body + &#x27;\0&#x27; + (file[&#x27;id&#x27;] if file else &#x27;&#x27;)).encode()).hexdigest()
+<i>145</i>          stamp = (&#x27;m:&#x27; if file else &#x27;t:&#x27;) + stamp
+<i>146</i>          if row and row[1] == stamp:
+<i>147</i>              return
+<i>148</i>          if row and bool(file) != bool(row[1].startswith(&#x27;m:&#x27;)):
+<i>149</i>              raise Problem(&#x27;Изменился тип поста (с файлом / без). Исправь вручную.&#x27;)
+<i>150</i>          data = self.api.download(file) if file else None
+<i>151</i>          if not row:
+<i>152</i>              with self.db:
+<i>153</i>                  self.db.execute(&#x27;INSERT INTO sent VALUES(?,?,NULL,?)&#x27;, (self.key, src, &#x27;&#x27;))
+<i>154</i>          try:
+<i>155</i>              dest = self.api.publish(body, data, row[0] if row else None)
+<i>156</i>          except Rejected:
+<i>157</i>              if not row:
+<i>158</i>                  with self.db:
+<i>159</i>                      self.db.execute(&#x27;DELETE FROM sent WHERE route=? AND src=?&#x27;, (self.key, src))
+<i>160</i>              raise
+<i>161</i>          with self.db:
+<i>162</i>              self.db.execute(&#x27;REPLACE INTO sent VALUES(?,?,?,?)&#x27;, (self.key, src, dest, stamp))
+<i>163</i>          self.log((&#x27;Обновлено&#x27; if row else &#x27;Опубликовано&#x27;) + f&#x27; • Discord {src} → Telegram {dest}&#x27;)
+<i>164</i>  
+<i>165</i>  </pre></details><h2>Telegram → Discord · версия 1.1</h2>
+<p>При reverse=True рабочий поток запускает Incoming. Вызов getUpdates ждёт до 10 секунд и возвращается раньше при поступлении события channel_post или edited_channel_post. Значение offset подтверждает предыдущие события для всего бота, поэтому нужен отдельный бот без webhook. Программа проверяет ID канала и время события.</p>
+<p>Функция convert ищет ссылку, время и слова об эфире. Telegram считает длину сущностей в единицах UTF-16. Эмодзи может занимать две позиции. Поэтому сначала кодируем строку и добавляем разметку с конца, сохраняя исходные индексы. Ссылки под текстом раскрываем.</p>
+<p>В таблице inbound хранится связь ID двух площадок. POST создаёт сообщение Discord, PATCH обновляет существующее. allowed_mentions ограничивает уведомления одной выбранной ролью только при создании. В случае неопределённого ответа повтор блокируется, чтобы избежать дубля.</p><details><summary>Читать reverse.py · 191 строк</summary><pre><i>  1</i>  &quot;&quot;&quot;Telegram → Discord. Отдельная очередь событий для выделенного бота.&quot;&quot;&quot;
+<i>  2</i>  import hashlib
+<i>  3</i>  import json
+<i>  4</i>  import re
+<i>  5</i>  import sqlite3
+<i>  6</i>  import time
+<i>  7</i>  from urllib.parse import urlsplit
+<i>  8</i>  from bridge import Problem, Rejected
+<i>  9</i>  
+<i> 10</i>  
+<i> 11</i>  def convert(post, cfg):
+<i> 12</i>      if any(k in post for k in (&#x27;voice&#x27;,&#x27;video_note&#x27;,&#x27;media_group_id&#x27;,&#x27;document&#x27;,&#x27;audio&#x27;,&#x27;forward_origin&#x27;)):
+<i> 13</i>          return None
+<i> 14</i>      raw = post.get(&#x27;text&#x27;) or post.get(&#x27;caption&#x27;,&#x27;&#x27;)
+<i> 15</i>      # Telegram передаёт позиции ссылок и жирного текста в единицах UTF-16.
+<i> 16</i>      buf = raw.encode(&#x27;utf-16-le&#x27;)
+<i> 17</i>      marks = {}
+<i> 18</i>      urls = []
+<i> 19</i>      for e in post.get(&#x27;entities&#x27;) or post.get(&#x27;caption_entities&#x27;,[]):
+<i> 20</i>          a = e[&#x27;offset&#x27;]*2
+<i> 21</i>          b = a + e[&#x27;length&#x27;]*2
+<i> 22</i>          if e[&#x27;type&#x27;]==&#x27;bold&#x27;:
+<i> 23</i>              marks[a] = &#x27;**&#x27;+marks.get(a,&#x27;&#x27;)
+<i> 24</i>              marks[b] = &#x27;**&#x27;+marks.get(b,&#x27;&#x27;)
+<i> 25</i>          if e[&#x27;type&#x27;]==&#x27;text_link&#x27; and e[&#x27;url&#x27;].startswith((&#x27;https://&#x27;,&#x27;http://&#x27;)):
+<i> 26</i>              url = e[&#x27;url&#x27;]
+<i> 27</i>              urls.append(url)
+<i> 28</i>              marks[b] = marks.get(b,&#x27;&#x27;)+&#x27; &lt;&#x27;+url.replace(&#x27;&gt;&#x27;,&#x27;%3E&#x27;)+&#x27;&gt;&#x27;
+<i> 29</i>      def twitch(url):
+<i> 30</i>          try:
+<i> 31</i>              u = urlsplit(url if &#x27;://&#x27; in url else &#x27;https://&#x27;+url)
+<i> 32</i>              return (u.hostname in (&#x27;twitch.tv&#x27;,&#x27;www.twitch.tv&#x27;,&#x27;m.twitch.tv&#x27;)
+<i> 33</i>                      and u.path.rstrip(&#x27;/&#x27;).lower()==&#x27;/&#x27;+cfg.twitch.lower())
+<i> 34</i>          except ValueError:
+<i> 35</i>              return False
+<i> 36</i>      urls.extend(re.findall(r&#x27;(?&lt;![\w./@-])(?:https?://)?(?:www\.|m\.)?twitch\.tv/[\w/-]+&#x27;,raw,re.I))
+<i> 37</i>      if not any(map(twitch,urls)):
+<i> 38</i>          return None
+<i> 39</i>      scheduled = re.search(r&#x27;(?&lt;!\d)(?:[01]?\d|2[0-3])[:.][0-5]\d(?!\d)&#x27;,raw) and re.search(
+<i> 40</i>          r&#x27;\b(?:стрим\w*|эфир\w*|подруб\w*|запущу|мск)\b&#x27;,raw,re.I)
+<i> 41</i>      live = cfg.live and re.search(r&#x27;\b(?:запустил[аи]?|подрубил[аи]?|в эфире|стрим начался)\b&#x27;,raw,re.I)
+<i> 42</i>      if not (scheduled or live):
+<i> 43</i>          return None
+<i> 44</i>      for pos,mark in sorted(marks.items(),reverse=True):
+<i> 45</i>          buf = buf[:pos]+mark.encode(&#x27;utf-16-le&#x27;)+buf[pos:]
+<i> 46</i>      text = buf.decode(&#x27;utf-16-le&#x27;).replace(&#x27;@everyone&#x27;,&#x27;@\u200beveryone&#x27;).replace(&#x27;@here&#x27;,&#x27;@\u200bhere&#x27;)
+<i> 47</i>      if cfg.role:
+<i> 48</i>          text = f&#x27;&lt;@&amp;{cfg.role}&gt; &#x27;+text
+<i> 49</i>      if len(text.encode(&#x27;utf-16-le&#x27;))&gt;4000:
+<i> 50</i>          raise Problem(&#x27;Текст превышает лимит Discord. Опубликуй вручную.&#x27;)
+<i> 51</i>      file = (post.get(&#x27;photo&#x27;) or [None])[-1] or post.get(&#x27;animation&#x27;) or post.get(&#x27;video&#x27;)
+<i> 52</i>      return text, file if cfg.media else None
+<i> 53</i>  
+<i> 54</i>  
+<i> 55</i>  class Incoming:
+<i> 56</i>      def __init__(self,api):
+<i> 57</i>          self.api = api
+<i> 58</i>          self.cfg = api.cfg
+<i> 59</i>  
+<i> 60</i>      def discord(self, method, path, **kwargs):
+<i> 61</i>          r = self.api.http.request(method,&#x27;https://discord.com/api/v10/&#x27;+path,
+<i> 62</i>              headers={&#x27;Authorization&#x27;:&#x27;Bot &#x27;+self.cfg.discord}, allow_redirects=False,
+<i> 63</i>              timeout=(8,40),**kwargs)
+<i> 64</i>          if r.status_code==429:
+<i> 65</i>              self.api.delay = max(15,int(r.json().get(&#x27;retry_after&#x27;,30))+1)
+<i> 66</i>              raise Rejected(&#x27;Discord ограничил частоту. Повтор после паузы.&#x27;)
+<i> 67</i>          if not 200&lt;=r.status_code&lt;300:
+<i> 68</i>              error = Rejected if 400&lt;=r.status_code&lt;500 else Problem
+<i> 69</i>              raise error(f&#x27;Discord HTTP {r.status_code}. Проверь права бота и размер файла.&#x27;)
+<i> 70</i>          return r.json()
+<i> 71</i>  
+<i> 72</i>      def check(self):
+<i> 73</i>          tg = self.api.tg
+<i> 74</i>          if tg(&#x27;getWebhookInfo&#x27;,{}).get(&#x27;url&#x27;):
+<i> 75</i>              raise Problem(&#x27;У бота активен webhook. Нужен отдельный Telegram-бот.&#x27;)
+<i> 76</i>          bot = tg(&#x27;getMe&#x27;,{})
+<i> 77</i>          ch = tg(&#x27;getChat&#x27;,{&#x27;chat_id&#x27;:self.cfg.target})
+<i> 78</i>          self.chat = ch[&#x27;id&#x27;]
+<i> 79</i>          member = tg(&#x27;getChatMember&#x27;,{&#x27;chat_id&#x27;:self.chat,&#x27;user_id&#x27;:bot[&#x27;id&#x27;]})
+<i> 80</i>          if ch[&#x27;type&#x27;]!=&#x27;channel&#x27; or member[&#x27;status&#x27;]!=&#x27;administrator&#x27;:
+<i> 81</i>              raise Problem(&#x27;Добавь Telegram-бота администратором канала.&#x27;)
+<i> 82</i>          dc = self.discord(&#x27;GET&#x27;,&#x27;channels/&#x27;+self.cfg.channel)
+<i> 83</i>          if dc[&#x27;type&#x27;] not in (0,5):
+<i> 84</i>              raise Problem(&#x27;Выбери текстовый канал Discord или канал объявлений.&#x27;)
+<i> 85</i>          user = self.discord(&#x27;GET&#x27;,&#x27;users/@me&#x27;)
+<i> 86</i>          if self.cfg.role:
+<i> 87</i>              roles = self.discord(&#x27;GET&#x27;,&#x27;guilds/&#x27;+dc[&#x27;guild_id&#x27;]+&#x27;/roles&#x27;)
+<i> 88</i>              if not any(r[&#x27;id&#x27;]==self.cfg.role and r[&#x27;id&#x27;]!=dc[&#x27;guild_id&#x27;] for r in roles):
+<i> 89</i>                  raise Problem(&#x27;Роль не найдена на сервере.&#x27;)
+<i> 90</i>          self.key = f&quot;reverse:{self.chat}:{bot[&#x27;id&#x27;]}:{dc[&#x27;id&#x27;]}:{user[&#x27;id&#x27;]}&quot;
+<i> 91</i>          return ch[&#x27;title&#x27;]+&#x27; → #&#x27;+dc[&#x27;name&#x27;], self.key
+<i> 92</i>  
+<i> 93</i>      def upload(self,file):
+<i> 94</i>          limit = 10_000_000
+<i> 95</i>          if file.get(&#x27;file_size&#x27;,0)&gt;limit:
+<i> 96</i>              raise Problem(&#x27;Вложение больше 10 МБ.&#x27;)
+<i> 97</i>          path = self.api.tg(&#x27;getFile&#x27;,{&#x27;file_id&#x27;:file[&#x27;file_id&#x27;]})[&#x27;file_path&#x27;]
+<i> 98</i>          url = &#x27;https://api.telegram.org/file/bot&#x27;+self.cfg.telegram+&#x27;/&#x27;+path
+<i> 99</i>          with self.api.http.get(url,timeout=(8,30),stream=True,allow_redirects=False) as r:
+<i>100</i>              if r.status_code!=200:
+<i>101</i>                  raise Problem(&#x27;Ошибка загрузки вложения Telegram.&#x27;)
+<i>102</i>              data = bytearray()
+<i>103</i>              for chunk in r.iter_content(65536):
+<i>104</i>                  data.extend(chunk)
+<i>105</i>                  if len(data)&gt;limit:
+<i>106</i>                      raise Problem(&#x27;Вложение больше 10 МБ.&#x27;)
+<i>107</i>          return {&#x27;files[0]&#x27;:(path.split(&#x27;/&#x27;)[-1],bytes(data))}
+<i>108</i>  
+<i>109</i>      def deliver(self,db,post,edit,log):
+<i>110</i>          src = str(post[&#x27;message_id&#x27;])
+<i>111</i>          row = db.execute(&#x27;SELECT dest,digest FROM inbound WHERE route=? AND src=?&#x27;,(self.key,src)).fetchone()
+<i>112</i>          if (edit and (not row or not self.cfg.edits)) or (row and not edit):
+<i>113</i>              return
+<i>114</i>          if row and row[0] is None:
+<i>115</i>              log(f&#x27;Проверь пост {src} вручную. Повтор заблокирован.&#x27;)
+<i>116</i>              return
+<i>117</i>          converted = convert(post,self.cfg)
+<i>118</i>          if not converted:
+<i>119</i>              return
+<i>120</i>          text,file = converted
+<i>121</i>          digest = hashlib.sha256((text+&#x27;\0&#x27;+(file[&#x27;file_unique_id&#x27;] if file else &#x27;&#x27;)).encode()).hexdigest()
+<i>122</i>          if row and row[1]==digest:
+<i>123</i>              return
+<i>124</i>          payload = {&#x27;content&#x27;:text,&#x27;allowed_mentions&#x27;:{&#x27;parse&#x27;:[],
+<i>125</i>                     &#x27;roles&#x27;:[self.cfg.role] if self.cfg.role and not row else []}}
+<i>126</i>          path = &#x27;channels/&#x27;+self.cfg.channel+&#x27;/messages&#x27;
+<i>127</i>          if row:
+<i>128</i>              path += &#x27;/&#x27;+row[0]
+<i>129</i>              payload[&#x27;attachments&#x27;] = []
+<i>130</i>          if file:
+<i>131</i>              payload[&#x27;attachments&#x27;] = [{&#x27;id&#x27;:0}]
+<i>132</i>              args = dict(data={&#x27;payload_json&#x27;:json.dumps(payload)},files=self.upload(file))
+<i>133</i>          else:
+<i>134</i>              args = dict(json=payload)
+<i>135</i>          if not row:
+<i>136</i>              with db:
+<i>137</i>                  db.execute(&#x27;INSERT INTO inbound VALUES(?,?,NULL,?)&#x27;,(self.key,src,digest))
+<i>138</i>          try:
+<i>139</i>              dest = self.discord(&#x27;PATCH&#x27; if row else &#x27;POST&#x27;,path,**args)[&#x27;id&#x27;]
+<i>140</i>          except Rejected:
+<i>141</i>              if not row:
+<i>142</i>                  with db:
+<i>143</i>                      db.execute(&#x27;DELETE FROM inbound WHERE route=? AND src=?&#x27;,(self.key,src))
+<i>144</i>              raise
+<i>145</i>          with db:
+<i>146</i>              db.execute(&#x27;REPLACE INTO inbound VALUES(?,?,?,?)&#x27;,(self.key,src,str(dest),digest))
+<i>147</i>          log((&#x27;Обновлено&#x27; if row else &#x27;Опубликовано&#x27;)+f&#x27; • Telegram {src} → Discord {dest}&#x27;)
+<i>148</i>  
+<i>149</i>      def run(self,worker,path):
+<i>150</i>          import requests
+<i>151</i>          name,key = self.check()
+<i>152</i>          if not worker.route:
+<i>153</i>              worker.preview.emit(&#x27;Проверено подключение • &#x27;+__import__(&#x27;html&#x27;).escape(name)+
+<i>154</i>                  &#x27;\nПосле запуска ожидаются новые анонсы. Запись в Discord проверяется при отправке.&#x27;)
+<i>155</i>              worker.verified.emit(key,name)
+<i>156</i>              return
+<i>157</i>          if worker.route!=key:
+<i>158</i>              raise Problem(&#x27;Изменились каналы или боты. Повтори проверку.&#x27;)
+<i>159</i>          db = sqlite3.connect(path)
+<i>160</i>          try:
+<i>161</i>              db.execute(&#x27;CREATE TABLE IF NOT EXISTS inbound(route TEXT, src TEXT, dest TEXT, digest TEXT, PRIMARY KEY(route,src))&#x27;)
+<i>162</i>              start = int(time.time())
+<i>163</i>              offset = None
+<i>164</i>              worker.note.emit(&#x27;Подключено • &#x27;+name)
+<i>165</i>              while not worker.stop.is_set():
+<i>166</i>                  self.api.delay = 15
+<i>167</i>                  try:
+<i>168</i>                      worker.status.emit(&#x27;Работает&#x27;)
+<i>169</i>                      opts = {&#x27;timeout&#x27;:10,&#x27;allowed_updates&#x27;:&#x27;[&quot;channel_post&quot;,&quot;edited_channel_post&quot;]&#x27;}
+<i>170</i>                      if offset is not None:
+<i>171</i>                          opts[&#x27;offset&#x27;] = offset
+<i>172</i>                      updates = self.api.tg(&#x27;getUpdates&#x27;,opts)
+<i>173</i>                      for item in updates:
+<i>174</i>                          if worker.stop.is_set():
+<i>175</i>                              return
+<i>176</i>                          post = item.get(&#x27;channel_post&#x27;) or item.get(&#x27;edited_channel_post&#x27;)
+<i>177</i>                          if post and post[&#x27;chat&#x27;][&#x27;id&#x27;]==self.chat and post.get(&#x27;edit_date&#x27;,post[&#x27;date&#x27;])&gt;=start:
+<i>178</i>                              try:
+<i>179</i>                                  self.deliver(db,post,&#x27;edited_channel_post&#x27; in item,worker.note.emit)
+<i>180</i>                              except Problem as e:
+<i>181</i>                                  if self.api.delay&gt;15:
+<i>182</i>                                      raise
+<i>183</i>                                  worker.note.emit(f&quot;Пост {post[&#x27;message_id&#x27;]} • {e} Проверь вручную.&quot;)
+<i>184</i>                          offset = item[&#x27;update_id&#x27;]+1
+<i>185</i>                  except (requests.RequestException,Problem) as e:
+<i>186</i>                      worker.status.emit(&#x27;Повтор связи&#x27;)
+<i>187</i>                      worker.note.emit(str(e) if isinstance(e,Problem) else &#x27;Ошибка сети. Проверь доставку в Discord.&#x27;)
+<i>188</i>                      worker.stop.wait(self.api.delay)
+<i>189</i>          finally:
+<i>190</i>              db.close()
+<i>191</i>  </pre></details><details><summary>Читать test_reverse.py · 57 строк</summary><pre><i>  1</i>  import sqlite3
+<i>  2</i>  import unittest
+<i>  3</i>  from dataclasses import replace
+<i>  4</i>  from unittest.mock import Mock
+<i>  5</i>  from reverse import Incoming, convert
+<i>  6</i>  from test_bridge import C
+<i>  7</i>  from bridge import Problem
+<i>  8</i>  
+<i>  9</i>  R = replace(C, reverse=True,author=&#x27;&#x27;,role=&#x27;3&#x27;*18)
+<i> 10</i>  URL = &#x27;https://twitch.tv/yuukasan_&#x27;
+<i> 11</i>  POST = dict(text=&#x27;В 17:10 по МСК стрим!! &#x27;+URL,message_id=7)
+<i> 12</i>  
+<i> 13</i>  
+<i> 14</i>  class ReverseTests(unittest.TestCase):
+<i> 15</i>      def test_filter(self):
+<i> 16</i>          R.validate()
+<i> 17</i>          for text in [&#x27;Фанарт &#x27;+URL,&#x27;Запустила! &#x27;+URL,&#x27;В 17:10 стрим &#x27;+URL+&#x27;2&#x27;,&#x27;В 17:10 стрим&#x27;]:
+<i> 18</i>              self.assertIsNone(convert(dict(text=text),R))
+<i> 19</i>          self.assertTrue(convert(dict(text=&#x27;Запустила! &#x27;+URL),replace(R,live=True)))
+<i> 20</i>          self.assertTrue(convert(POST,R))
+<i> 21</i>  
+<i> 22</i>      def test_caption(self):
+<i> 23</i>          p = dict(caption=&#x27;🌿 17:10 стрим 📺&#x27;,photo=[{&#x27;file_id&#x27;:&#x27;a&#x27;}],caption_entities=[
+<i> 24</i>              dict(type=&#x27;bold&#x27;,offset=3,length=5),dict(type=&#x27;text_link&#x27;,offset=15,length=2,url=URL)])
+<i> 25</i>          body,file = convert(p,R)
+<i> 26</i>          self.assertIn(&#x27;**17:10**&#x27;,body)
+<i> 27</i>          self.assertIn(URL,body)
+<i> 28</i>          self.assertEqual(file[&#x27;file_id&#x27;],&#x27;a&#x27;)
+<i> 29</i>          self.assertIsNone(convert(dict(p,media_group_id=2),R))
+<i> 30</i>  
+<i> 31</i>      def test_send_edit(self):
+<i> 32</i>          a = Incoming(Mock(cfg=R))
+<i> 33</i>          a.key=&#x27;test&#x27;
+<i> 34</i>          a.discord=Mock(return_value={&#x27;id&#x27;:&#x27;55&#x27;})
+<i> 35</i>          db=sqlite3.connect(&#x27;:memory:&#x27;)
+<i> 36</i>          self.addCleanup(db.close)
+<i> 37</i>          db.execute(&#x27;CREATE TABLE inbound(route TEXT,src TEXT,dest TEXT,digest TEXT, PRIMARY KEY(route,src))&#x27;)
+<i> 38</i>          for _ in range(2):
+<i> 39</i>              a.deliver(db,POST,False,Mock())
+<i> 40</i>          a.discord.assert_called_once()
+<i> 41</i>          self.assertEqual(a.discord.call_args.kwargs[&#x27;json&#x27;][&#x27;allowed_mentions&#x27;],{&#x27;parse&#x27;:[],&#x27;roles&#x27;:[R.role]})
+<i> 42</i>          a.deliver(db,dict(POST,text=POST[&#x27;text&#x27;]+&#x27;!&#x27;),True,Mock())
+<i> 43</i>          self.assertEqual(a.discord.call_args.args[0],&#x27;PATCH&#x27;)
+<i> 44</i>          self.assertTrue(a.discord.call_args.args[1].endswith(&#x27;/55&#x27;))
+<i> 45</i>          self.assertFalse(a.discord.call_args.kwargs[&#x27;json&#x27;][&#x27;allowed_mentions&#x27;][&#x27;roles&#x27;])
+<i> 46</i>  
+<i> 47</i>      def test_webhook(self):
+<i> 48</i>          api=Mock(cfg=R)
+<i> 49</i>          api.tg.return_value={&#x27;url&#x27;:&#x27;active&#x27;}
+<i> 50</i>          with self.assertRaises(Problem):
+<i> 51</i>              Incoming(api).check()
+<i> 52</i>  
+<i> 53</i>      def test_legacy(self):
+<i> 54</i>          self.assertFalse(C.reverse)
+<i> 55</i>          with self.assertRaises(Problem):
+<i> 56</i>              replace(R,twitch=&#x27;&#x27;).validate()
+<i> 57</i>  </pre></details>
+<h2 id="net">05 · Как устроены запросы</h2>
+<p>Класс <code>Api</code> в network.py изолирует внешний мир. Метод history делает GET к Discord, заголовок Authorization содержит токен бота. Ответ JSON разбирается в список словарей. Если истории нет, невозможно отличить пустой канал от недоступной истории только по пустому списку. Поэтому для настройки просим оставить хотя бы один тестовый текст.</p>
+<p>Метод tg делает POST к Telegram. Токен является частью адреса, поэтому журнал не печатает исключение requests целиком. getMe узнаёт ID бота, getChat разрешает имя в числовой ID, getChatMember проверяет права бота. При запуске числовой маршрут сверяется повторно. Эти три операции не создают постов.</p>
+<p>Когда есть вложение, download проверяет HTTPS, домен CDN и размер. Затем читает ответ кусками по 64 КиБ и повторно контролирует длину. Сам файл собирается в оперативной памяти. Для большого видео возможны несколько копий данных. Ссылки из текста не скачиваются. В publish библиотека requests упаковывает файл и поля формы в multipart/form-data.</p>
+<table><tr><th>Формат</th><th>Первая публикация</th><th>Правка</th></tr><tr><td>Текст</td><td>sendMessage</td><td>editMessageText</td></tr><tr><td>JPG или PNG</td><td>sendPhoto</td><td>editMessageMedia</td></tr><tr><td>GIF или MP4</td><td>sendAnimation или sendVideo</td><td>editMessageMedia</td></tr></table>
+<p>При правке медиа файл загружается повторно, даже если изменилось лишь время. Строка attach://photo указывает Telegram на часть формы с именем photo. При правке текста превью ссылок отключено. Если ответ содержит ошибку, код разделяет явный отказ и неопределённый результат.</p>
+<details><summary>Читать network.py · 94 строк</summary><pre><i>  1</i>  &quot;&quot;&quot;HTTP-клиент. Никогда не выводим URL Telegram или заголовки в журнал.&quot;&quot;&quot;
+<i>  2</i>  import json
+<i>  3</i>  from urllib.parse import urlsplit
+<i>  4</i>  
+<i>  5</i>  import requests
+<i>  6</i>  from bridge import Problem, Rejected
+<i>  7</i>  
+<i>  8</i>  
+<i>  9</i>  class Api:
+<i> 10</i>      def __init__(self, cfg):
+<i> 11</i>          self.cfg = cfg
+<i> 12</i>          self.http = requests.Session()
+<i> 13</i>          self.http.headers[&#x27;User-Agent&#x27;] = &#x27;DiscordBot (https://discord.com/developers/docs, 1.0) YuukaBridge&#x27;
+<i> 14</i>          self.chat = None
+<i> 15</i>          self.delay = 15
+<i> 16</i>  
+<i> 17</i>      def history(self):
+<i> 18</i>          r = self.http.get(&#x27;https://discord.com/api/v10/channels/&#x27; + self.cfg.channel +
+<i> 19</i>                            &#x27;/messages?limit=100&#x27;, timeout=(6, 15), allow_redirects=False,
+<i> 20</i>                            headers={&#x27;Authorization&#x27;: &#x27;Bot &#x27; + self.cfg.discord})
+<i> 21</i>          if r.status_code == 429:
+<i> 22</i>              self.delay = max(15, int(float(r.json()[&#x27;retry_after&#x27;])) + 1)
+<i> 23</i>          if r.status_code != 200:
+<i> 24</i>              raise Problem(f&#x27;Discord HTTP {r.status_code}. Проверь токен, ID и права чтения.&#x27;)
+<i> 25</i>          messages = r.json()
+<i> 26</i>          if not messages:
+<i> 27</i>              raise Problem(&#x27;Нет истории. Добавь текст в Discord и проверь Read Message History.&#x27;)
+<i> 28</i>          if not any(m.get(&#x27;content&#x27;) or m.get(&#x27;attachments&#x27;) for m in messages):
+<i> 29</i>              raise Problem(&#x27;Нет содержимого. Включи Message Content Intent.&#x27;)
+<i> 30</i>          return messages
+<i> 31</i>  
+<i> 32</i>      def tg(self, method, fields, files=None):
+<i> 33</i>          url = &#x27;https://api.telegram.org/bot&#x27; + self.cfg.telegram + &#x27;/&#x27; + method
+<i> 34</i>          r = self.http.post(url, data=fields, files=files, timeout=(8, 40), allow_redirects=False)
+<i> 35</i>          result = r.json()
+<i> 36</i>          if not result.get(&#x27;ok&#x27;):
+<i> 37</i>              code = result.get(&#x27;error_code&#x27;, r.status_code)
+<i> 38</i>              if code == 429:
+<i> 39</i>                  self.delay = max(15, int(result.get(&#x27;parameters&#x27;, {}).get(&#x27;retry_after&#x27;, 30)) + 1)
+<i> 40</i>              if method.startswith(&#x27;edit&#x27;) and &#x27;message is not modified&#x27; in result.get(&#x27;description&#x27;,&#x27;&#x27;):
+<i> 41</i>                  return {&#x27;message_id&#x27;: fields[&#x27;message_id&#x27;]}
+<i> 42</i>              kind = Rejected if 400 &lt;= code &lt; 500 else Problem
+<i> 43</i>              raise kind(f&#x27;Telegram {code} • {method}. Проверь настройки, права и формат поста.&#x27;)
+<i> 44</i>          return result[&#x27;result&#x27;]
+<i> 45</i>  
+<i> 46</i>      def check(self):
+<i> 47</i>          me = self.tg(&#x27;getMe&#x27;, {})
+<i> 48</i>          channel = self.tg(&#x27;getChat&#x27;, {&#x27;chat_id&#x27;: self.cfg.target})
+<i> 49</i>          if channel[&#x27;type&#x27;] != &#x27;channel&#x27;:
+<i> 50</i>              raise Problem(&#x27;Выбери именно канал Telegram.&#x27;)
+<i> 51</i>          self.chat = channel[&#x27;id&#x27;]
+<i> 52</i>          member = self.tg(&#x27;getChatMember&#x27;, {&#x27;chat_id&#x27;: self.chat, &#x27;user_id&#x27;: me[&#x27;id&#x27;]})
+<i> 53</i>          if not member.get(&#x27;can_post_messages&#x27;):
+<i> 54</i>              raise Problem(&#x27;Выдай боту право публиковать сообщения в канале.&#x27;)
+<i> 55</i>          return channel[&#x27;title&#x27;], f&#x27;{self.cfg.channel}:{self.chat}:{me[&quot;id&quot;]}&#x27;
+<i> 56</i>  
+<i> 57</i>      def download(self, file):
+<i> 58</i>          url = urlsplit(file[&#x27;url&#x27;])
+<i> 59</i>          if url.scheme != &#x27;https&#x27; or url.hostname not in (&#x27;cdn.discordapp.com&#x27;,&#x27;media.discordapp.net&#x27;):
+<i> 60</i>              raise Problem(&#x27;Неизвестный адрес вложения.&#x27;)
+<i> 61</i>          kind = {&#x27;image/gif&#x27;:&#x27;animation&#x27;, &#x27;video/mp4&#x27;:&#x27;video&#x27;}.get(file[&#x27;content_type&#x27;].split(&#x27;;&#x27;)[0], &#x27;photo&#x27;)
+<i> 62</i>          limit = (10 if kind == &#x27;photo&#x27; else 50) * 1000000
+<i> 63</i>          if file[&#x27;size&#x27;] &gt; limit:
+<i> 64</i>              raise Problem(&#x27;Вложение слишком большое.&#x27;)
+<i> 65</i>          with self.http.get(file[&#x27;url&#x27;], stream=True, timeout=(6,20), allow_redirects=False) as r:
+<i> 66</i>              if r.status_code != 200:
+<i> 67</i>                  raise Problem(&#x27;Не удалось получить вложение Discord.&#x27;)
+<i> 68</i>              buf = bytearray()
+<i> 69</i>              for chunk in r.iter_content(65536):
+<i> 70</i>                  buf.extend(chunk)
+<i> 71</i>                  if len(buf) &gt; limit:
+<i> 72</i>                      raise Problem(&#x27;Превышен размер файла.&#x27;)
+<i> 73</i>          return kind, (file[&#x27;filename&#x27;], bytes(buf), file[&#x27;content_type&#x27;])
+<i> 74</i>  
+<i> 75</i>      def publish(self, body, data, dest):
+<i> 76</i>          fields = {&#x27;chat_id&#x27;:self.chat}
+<i> 77</i>          files = None
+<i> 78</i>          if dest:
+<i> 79</i>              fields[&#x27;message_id&#x27;] = dest
+<i> 80</i>          if data:
+<i> 81</i>              kind, upload = data
+<i> 82</i>              files = {kind: upload}
+<i> 83</i>              if dest:
+<i> 84</i>                  method = &#x27;editMessageMedia&#x27;
+<i> 85</i>                  fields[&#x27;media&#x27;] = json.dumps(dict(type=kind, media=&#x27;attach://&#x27;+kind,
+<i> 86</i>                                                    caption=body, parse_mode=&#x27;HTML&#x27;))
+<i> 87</i>              else:
+<i> 88</i>                  method = &#x27;send&#x27; + kind.title()
+<i> 89</i>                  fields.update(caption=body, parse_mode=&#x27;HTML&#x27;)
+<i> 90</i>          else:
+<i> 91</i>              method = &#x27;editMessageText&#x27; if dest else &#x27;sendMessage&#x27;
+<i> 92</i>              fields.update(text=body, parse_mode=&#x27;HTML&#x27;, link_preview_options=&#x27;{&quot;is_disabled&quot;:true}&#x27;)
+<i> 93</i>          return self.tg(method, fields, files)[&#x27;message_id&#x27;]
+<i> 94</i>  </pre></details>
+<h2 id="qt">06 · Почему окно остаётся отзывчивым</h2>
+<p>Начни с последних строк app.py. Условие <code>if __name__ == '__main__'</code> отделяет запуск программы от импорта в тестах. QApplication обслуживает события. QLockFile пытается занять файл без ожидания, чтобы два процесса в одном профиле не начали отправлять один пост. Затем Window создаёт поля и связывает сигналы кнопок с методами.</p>
+<pre>Поток окна                     Рабочий поток
+verify() → launch()  ────────→  Worker.run()
+ready()              ←────────  verified.emit(key, name)
+begin() → launch()   ────────→  проверка → история → scan()
+note()               ←────────  note.emit(текст)
+stop() → Event.set() ────────→  выход из wait и цикла
+finished()           ←────────  закрытие сессии и базы</pre>
+<p>Вызов start у QThread запускает run в другом потоке. Прямой вызов run внутри обработчика кнопки заставил бы окно ждать ответа сети. Сигналы передают данные обратно в интерфейс. Рабочий поток не меняет виджеты напрямую. Он создаёт собственное соединение SQLite. На время работы поля заблокированы и используется один снимок Config.</p>
+<p>Два режима используют один Worker. При проверке route пустой, поэтому после предпросмотра следует return. В рабочем режиме создаётся Relay и начинается цикл. Event.wait(15) позволяет проснуться раньше по кнопке «Стоп». Уже выполняющийся HTTP-запрос закончится или получит таймаут. Принудительное завершение потока могло бы оборвать запись между отправкой и сохранением результата.</p>
+<p>Window.persist отвечает за сохранение, ready запоминает проверенные настройки, begin сверяет их с текущими и просит подтвердить канал. closeEvent прячет работающее окно в трей. quit_now выставляет флаг выхода и дожидается finished. Цвета и размеры в STYLE задаются таблицей стилей Qt.</p>
+<details><summary>Читать app.py · 376 строк</summary><pre><i>  1</i>  import sys
+<i>  2</i>  import time
+<i>  3</i>  from pathlib import Path
+<i>  4</i>  from threading import Event
+<i>  5</i>  
+<i>  6</i>  import requests
+<i>  7</i>  from PySide6.QtCore import QThread, Signal, QLockFile, Qt, QTimer
+<i>  8</i>  from PySide6.QtGui import QIcon
+<i>  9</i>  from PySide6.QtWidgets import (QApplication, QWidget, QLabel, QPushButton, QLineEdit,
+<i> 10</i>      QCheckBox, QVBoxLayout, QHBoxLayout, QFormLayout, QTextBrowser, QPlainTextEdit,
+<i> 11</i>      QMessageBox, QSystemTrayIcon, QMenu, QTabWidget, QScrollArea)
+<i> 12</i>  
+<i> 13</i>  import settings
+<i> 14</i>  from bridge import Config, Relay, Problem, SAMPLE, matches, render, prepare
+<i> 15</i>  from network import Api
+<i> 16</i>  from reverse import Incoming
+<i> 17</i>  
+<i> 18</i>  ICON = Path(__file__).with_name(&#x27;yuuka.svg&#x27;)
+<i> 19</i>  STYLE = &quot;&quot;&quot;
+<i> 20</i>  QWidget {background:#f3f8f5; color:#163c34; font:10pt &#x27;Segoe UI&#x27;;}
+<i> 21</i>  QLabel#title {font:bold 20pt &#x27;Segoe UI&#x27;;}
+<i> 22</i>  QLabel#tag {color:#3565b1; font:bold 10pt &#x27;Segoe UI&#x27;;}
+<i> 23</i>  QLabel#muted {color:#48685f;}
+<i> 24</i>  QLineEdit,QPlainTextEdit,QTextBrowser {background:white;border:1px solid #c9ded6;
+<i> 25</i>  border-radius:8px;padding:7px;selection-background-color:#3766ad;}
+<i> 26</i>  QLineEdit:focus {border:1px solid #267860;}
+<i> 27</i>  QPushButton {background:#e1eee8;padding:10px 15px;border-radius:8px;font-weight:600;}
+<i> 28</i>  QPushButton:hover {background:#c9e6db;}
+<i> 29</i>  QPushButton#primary {background:#12664f;color:white;}
+<i> 30</i>  QPushButton#primary:hover {background:#10483f;}
+<i> 31</i>  QPushButton:disabled,QLineEdit:disabled,QCheckBox:disabled {color:#819891;}
+<i> 32</i>  QPushButton#primary:disabled {background:#deebe5;}
+<i> 33</i>  QTabWidget::pane,QScrollArea {border:0;}
+<i> 34</i>  QTabBar::tab {padding:9px 16px;border-bottom:2px solid #dfece7;}
+<i> 35</i>  QTabBar::tab:selected {color:#145c49;border-bottom:3px solid #147758;font-weight:bold;}
+<i> 36</i>  QCheckBox {spacing:8px;padding:3px;}
+<i> 37</i>  QMenu::item {padding:8px 18px;} QMenu::item:selected {background:#c9e6db;}
+<i> 38</i>  &quot;&quot;&quot;
+<i> 39</i>  
+<i> 40</i>  
+<i> 41</i>  class Worker(QThread):
+<i> 42</i>      note = Signal(str)
+<i> 43</i>      preview = Signal(str)
+<i> 44</i>      verified = Signal(str, str)
+<i> 45</i>      status = Signal(str)
+<i> 46</i>  
+<i> 47</i>      def __init__(self, cfg, route):
+<i> 48</i>          super().__init__()
+<i> 49</i>          self.cfg, self.route = cfg, route
+<i> 50</i>          self.stop = Event()
+<i> 51</i>  
+<i> 52</i>      def run(self):
+<i> 53</i>          api = Api(self.cfg)
+<i> 54</i>          relay = None
+<i> 55</i>          try:
+<i> 56</i>              if self.cfg.reverse:
+<i> 57</i>                  try:
+<i> 58</i>                      Incoming(api).run(self, settings.ROOT / &#x27;journal.db&#x27;)
+<i> 59</i>                  except Problem as e:
+<i> 60</i>                      self.note.emit(str(e))
+<i> 61</i>                  except requests.RequestException:
+<i> 62</i>                      self.note.emit(&#x27;Ошибка подключения к Telegram или Discord.&#x27;)
+<i> 63</i>                  return
+<i> 64</i>              while not self.stop.is_set():
+<i> 65</i>                  api.delay = 15
+<i> 66</i>                  try:
+<i> 67</i>                      if relay is None:
+<i> 68</i>                          name, key = api.check()
+<i> 69</i>                          if self.route and self.route != key:
+<i> 70</i>                              raise Problem(&#x27;Канал или бот изменился. Повтори проверку.&#x27;)
+<i> 71</i>                      messages = api.history()
+<i> 72</i>                      if not self.route:
+<i> 73</i>                          example = next((m for m in messages if matches(m, self.cfg)), None)
+<i> 74</i>                          if example:
+<i> 75</i>                              body, file = prepare(example, self.cfg)
+<i> 76</i>                              self.preview.emit(body + (&#x27;\n\n[Вложение • &#x27; + file[&#x27;content_type&#x27;].split(&#x27;;&#x27;)[0] + &#x27;]&#x27; if file else &#x27;&#x27;))
+<i> 77</i>                          else:
+<i> 78</i>                              self.preview.emit(&#x27;Совпадений среди последних 100 сообщений нет.&#x27;)
+<i> 79</i>                          self.verified.emit(key, name)
+<i> 80</i>                          return
+<i> 81</i>                      first = relay is None
+<i> 82</i>                      if first:
+<i> 83</i>                          relay = Relay(settings.ROOT / &#x27;journal.db&#x27;, key, self.cfg, api, self.note.emit)
+<i> 84</i>                          self.note.emit(&#x27;Подключено • &#x27; + name)
+<i> 85</i>                      self.status.emit(&#x27;Работает&#x27;)
+<i> 86</i>                      relay.scan(messages, first, self.stop.is_set)
+<i> 87</i>                  except (Problem, requests.RequestException) as e:
+<i> 88</i>                      self.status.emit(&#x27;Ошибка связи&#x27;)
+<i> 89</i>                      self.note.emit(str(e) if isinstance(e, Problem) else
+<i> 90</i>                                     &#x27;Ошибка сети. При обрыве отправки проверь пост в Telegram.&#x27;)
+<i> 91</i>                      if not self.route:
+<i> 92</i>                          return
+<i> 93</i>                      api.delay = max(api.delay, 30)
+<i> 94</i>                  self.stop.wait(api.delay)
+<i> 95</i>          except Exception as e:
+<i> 96</i>              self.note.emit(&#x27;Остановлено • &#x27; + type(e).__name__ + &#x27;. Проверь настройки и журнал.&#x27;)
+<i> 97</i>          finally:
+<i> 98</i>              api.http.close()
+<i> 99</i>              if relay:
+<i>100</i>                  relay.db.close()
+<i>101</i>  
+<i>102</i>  
+<i>103</i>  def label(text, style=&#x27;muted&#x27;):
+<i>104</i>      obj = QLabel(text)
+<i>105</i>      obj.setObjectName(style)
+<i>106</i>      obj.setTextFormat(Qt.PlainText)
+<i>107</i>      obj.setWordWrap(True)
+<i>108</i>      return obj
+<i>109</i>  
+<i>110</i>  
+<i>111</i>  class Window(QWidget):
+<i>112</i>      def __init__(self):
+<i>113</i>          super().__init__()
+<i>114</i>          self.setWindowTitle(&#x27;YuukaBridge&#x27;)
+<i>115</i>          self.resize(690, 860)
+<i>116</i>          self.worker = self.checked = None
+<i>117</i>          self.quitting = False
+<i>118</i>          self.fields, self.flags = {}, {}
+<i>119</i>          outer = QVBoxLayout(self)
+<i>120</i>          scroll = QScrollArea()
+<i>121</i>          scroll.setWidgetResizable(True)
+<i>122</i>          outer.addWidget(scroll)
+<i>123</i>          panel = QWidget()
+<i>124</i>          scroll.setWidget(panel)
+<i>125</i>          main = QVBoxLayout(panel)
+<i>126</i>          main.setContentsMargins(19,12,19,14)
+<i>127</i>          main.setSpacing(12)
+<i>128</i>          head = QHBoxLayout()
+<i>129</i>          logo = QLabel()
+<i>130</i>          logo.setPixmap(QApplication.windowIcon().pixmap(52,52))
+<i>131</i>          head.addWidget(logo)
+<i>132</i>          head.addWidget(label(&#x27;YuukaBridge&#x27;,&#x27;title&#x27;),1)
+<i>133</i>          self.state = label(&#x27;Остановлено&#x27;,&#x27;tag&#x27;)
+<i>134</i>          head.addWidget(self.state)
+<i>135</i>          main.addLayout(head)
+<i>136</i>          from PySide6.QtWidgets import QComboBox
+<i>137</i>          self.direction = QComboBox()
+<i>138</i>          self.direction.addItems([&#x27;Discord   →   Telegram&#x27;,&#x27;Telegram   →   Discord&#x27;])
+<i>139</i>          self.direction.setStyleSheet(&#x27;QComboBox {padding:8px; background:white; font-weight:bold;}&#x27;)
+<i>140</i>          main.addWidget(self.direction)
+<i>141</i>          self.tabs = QTabWidget()
+<i>142</i>          main.addWidget(self.tabs)
+<i>143</i>          form, options, demo = QWidget(), QWidget(), QWidget()
+<i>144</i>          self.tabs.addTab(form, &#x27;Подключение&#x27;)
+<i>145</i>          self.tabs.addTab(options, &#x27;Правила&#x27;)
+<i>146</i>          self.tabs.addTab(demo, &#x27;Предпросмотр&#x27;)
+<i>147</i>          grid = QFormLayout(form)
+<i>148</i>          grid.setVerticalSpacing(10)
+<i>149</i>          grid.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
+<i>150</i>          for key, title, hint in [
+<i>151</i>              (&#x27;discord&#x27;,&#x27;Токен бота&#x27;,&#x27;Discord Developer Portal → Bot&#x27;),
+<i>152</i>              (&#x27;channel&#x27;,&#x27;ID канала&#x27;,&#x27;Канал с анонсами&#x27;),
+<i>153</i>              (&#x27;author&#x27;,&#x27;ID автора&#x27;,&#x27;Чьи сообщения пересылать&#x27;),
+<i>154</i>              (&#x27;role&#x27;,&#x27;ID роли&#x27;,&#x27;Необязательно • роль для уведомления&#x27;),
+<i>155</i>              (&#x27;telegram&#x27;,&#x27;Токен бота&#x27;,&#x27;Из @BotFather&#x27;),
+<i>156</i>              (&#x27;target&#x27;,&#x27;Канал&#x27;,&#x27;@username или -100…&#x27;)]:
+<i>157</i>              if key in (&#x27;discord&#x27;,&#x27;telegram&#x27;):
+<i>158</i>                  grid.addRow(label(&#x27;01    DISCORD&#x27; if key==&#x27;discord&#x27; else &#x27;02    TELEGRAM&#x27;,&#x27;tag&#x27;))
+<i>159</i>              field = self.fields[key] = QLineEdit()
+<i>160</i>              if key in (&#x27;discord&#x27;,&#x27;telegram&#x27;):
+<i>161</i>                  field.setEchoMode(QLineEdit.Password)
+<i>162</i>              field.setPlaceholderText(hint)
+<i>163</i>              grid.addRow(title, field)
+<i>164</i>          self.grid = grid
+<i>165</i>          self.hint = label(&#x27;&#x27;)
+<i>166</i>          grid.addRow(self.hint)
+<i>167</i>          opts = QVBoxLayout(options)
+<i>168</i>          opts.addWidget(label(&#x27;Пересылать только посты со ссылкой на этот Twitch&#x27;,&#x27;tag&#x27;))
+<i>169</i>          self.fields[&#x27;twitch&#x27;] = QLineEdit(&#x27;yuukasan_&#x27;)
+<i>170</i>          opts.addWidget(self.fields[&#x27;twitch&#x27;])
+<i>171</i>          self.rule = label(&#x27;&#x27;)
+<i>172</i>          opts.addWidget(self.rule)
+<i>173</i>          for key, title in [(&#x27;media&#x27;,&#x27;Переносить одно фото, GIF или MP4&#x27;),
+<i>174</i>                             (&#x27;edits&#x27;,&#x27;Обновлять ранее отправленные посты&#x27;),
+<i>175</i>                             (&#x27;clean&#x27;,&#x27;Убирать упоминания Discord&#x27;),
+<i>176</i>                             (&#x27;catchup&#x27;,&#x27;Досылать пропущенное за последние 6 часов&#x27;),
+<i>177</i>                             (&#x27;live&#x27;,&#x27;Также пересылать «Запустила!» со ссылкой&#x27;),
+<i>178</i>                             (&#x27;auto&#x27;,&#x27;Запускать пересылку при входе в Windows&#x27;)]:
+<i>179</i>              check = self.flags[key] = QCheckBox(title)
+<i>180</i>              check.setChecked(key not in (&#x27;auto&#x27;,&#x27;catchup&#x27;,&#x27;live&#x27;))
+<i>181</i>              opts.addWidget(check)
+<i>182</i>          opts.addWidget(label(&#x27;Нажми «Сохранить», чтобы применить автозапуск. Первый запуск всегда пропускает историю.&#x27;))
+<i>183</i>          opts.addStretch()
+<i>184</i>          view = QVBoxLayout(demo)
+<i>185</i>          self.caption = label(&#x27;Пример • без подключения&#x27;,&#x27;tag&#x27;)
+<i>186</i>          view.addWidget(self.caption)
+<i>187</i>          self.preview = QTextBrowser()
+<i>188</i>          view.addWidget(self.preview)
+<i>189</i>          self.show_post(render(SAMPLE), True)
+<i>190</i>          view.addWidget(label(&#x27;Здесь показан текст. Вложение обозначается подписью.&#x27;))
+<i>191</i>          buttons = QHBoxLayout()
+<i>192</i>          main.addLayout(buttons)
+<i>193</i>          for attr, text, slot in [(&#x27;save&#x27;,&#x27;Сохранить&#x27;,self.persist),(&#x27;test&#x27;,&#x27;Проверить&#x27;,self.verify),
+<i>194</i>                                   (&#x27;start&#x27;,&#x27;Запустить&#x27;,self.begin),(&#x27;halt&#x27;,&#x27;Стоп&#x27;,self.stop)]:
+<i>195</i>              btn = QPushButton(text)
+<i>196</i>              setattr(self, attr, btn)
+<i>197</i>              btn.clicked.connect(slot)
+<i>198</i>              buttons.addWidget(btn)
+<i>199</i>          self.start.setObjectName(&#x27;primary&#x27;)
+<i>200</i>          self.log = QPlainTextEdit()
+<i>201</i>          self.log.setReadOnly(True)
+<i>202</i>          self.log.setMaximumBlockCount(150)
+<i>203</i>          self.log.setMinimumHeight(98)
+<i>204</i>          main.addWidget(self.log)
+<i>205</i>          main.addWidget(label(&#x27;Токены хранятся в профиле Windows. При работе крестик сворачивает окно в трей.&#x27;))
+<i>206</i>          self.tray = QSystemTrayIcon(QApplication.windowIcon(), self)
+<i>207</i>          menu = QMenu(self)
+<i>208</i>          menu.addAction(&#x27;Открыть&#x27;,self.restore)
+<i>209</i>          menu.addAction(&#x27;Завершить&#x27;,self.quit_now)
+<i>210</i>          self.tray.setContextMenu(menu)
+<i>211</i>          self.tray.activated.connect(lambda reason: self.restore() if reason==QSystemTrayIcon.Trigger else None)
+<i>212</i>          self.tray.setToolTip(&#x27;YuukaBridge&#x27;)
+<i>213</i>          self.tray.show()
+<i>214</i>          self.direction.currentIndexChanged.connect(self.change)
+<i>215</i>          self.change()
+<i>216</i>          self.busy(False)
+<i>217</i>          try:
+<i>218</i>              saved, auto = settings.load()
+<i>219</i>              self.direction.setCurrentIndex(int(saved.get(&#x27;reverse&#x27;,False)))
+<i>220</i>              for k, v in saved.items():
+<i>221</i>                  if k in self.fields:
+<i>222</i>                      self.fields[k].setText(v)
+<i>223</i>                  elif k in self.flags:
+<i>224</i>                      self.flags[k].setChecked(v)
+<i>225</i>              self.flags[&#x27;auto&#x27;].setChecked(bool(auto))
+<i>226</i>              if &#x27;--startup&#x27; in sys.argv and auto and isinstance(auto,str):
+<i>227</i>                  self.launch(self.config(),auto)
+<i>228</i>                  return
+<i>229</i>          except Exception:
+<i>230</i>              self.note(&#x27;Не удалось открыть настройки. Заполни поля заново.&#x27;)
+<i>231</i>          self.note(&#x27;Проверь правила, затем нажми «Проверить». Пример доступен без токенов.&#x27;)
+<i>232</i>  
+<i>233</i>      def change(self):
+<i>234</i>          rev = bool(self.direction.currentIndex())
+<i>235</i>          self.checked = None
+<i>236</i>          self.grid.setRowVisible(self.fields[&#x27;author&#x27;], not rev)
+<i>237</i>          self.grid.setRowVisible(self.fields[&#x27;role&#x27;], rev)
+<i>238</i>          self.flags[&#x27;live&#x27;].setVisible(rev)
+<i>239</i>          for k in (&#x27;clean&#x27;,&#x27;catchup&#x27;):
+<i>240</i>              self.flags[k].setVisible(not rev)
+<i>241</i>          self.rule.setText(&#x27;Нужны время, слова о стриме и ссылка Twitch. Только новые посты.&#x27; if rev else &#x27;Пустое поле пропускает все посты выбранного автора.&#x27;)
+<i>242</i>          self.hint.setText(&#x27;Нужен отдельный бот Telegram. В Discord нужны права отправлять сообщения и файлы.&#x27; if rev else &#x27;Проверка читает историю. Публикаций не будет.&#x27;)
+<i>243</i>          self.show_post(&#x27;Пример • текст в Discord&lt;br&gt;В &lt;b&gt;17:10 по МСК&lt;/b&gt; стрим!!&lt;br&gt;https://www.twitch.tv/yuukasan_&#x27; if rev else render(SAMPLE),True)
+<i>244</i>          self.caption.setText(&#x27;Пример • без подключения&#x27;)
+<i>245</i>  
+<i>246</i>      def restore(self):
+<i>247</i>          self.showNormal()
+<i>248</i>          self.raise_()
+<i>249</i>          self.activateWindow()
+<i>250</i>  
+<i>251</i>      def note(self, text):
+<i>252</i>          self.log.appendPlainText(time.strftime(&#x27;%H:%M:%S   &#x27;) + text)
+<i>253</i>  
+<i>254</i>      def show_post(self, body, sample=False):
+<i>255</i>          if not sample:
+<i>256</i>              self.caption.setText(&#x27;Последнее совпадение • без отправки&#x27;)
+<i>257</i>              self.tabs.setCurrentIndex(2)
+<i>258</i>          self.preview.setHtml(&#x27;&lt;div style=&quot;font-size:12pt;&quot;&gt;&#x27;+body.replace(&#x27;\n&#x27;,&#x27;&lt;br&gt;&#x27;)+&#x27;&lt;/div&gt;&#x27;)
+<i>259</i>  
+<i>260</i>      def config(self):
+<i>261</i>          cfg = Config(reverse=bool(self.direction.currentIndex()), **{k:f.text().strip() for k,f in self.fields.items()},
+<i>262</i>                       **{k:c.isChecked() for k,c in self.flags.items() if k!=&#x27;auto&#x27;})
+<i>263</i>          cfg.validate()
+<i>264</i>          return cfg
+<i>265</i>  
+<i>266</i>      def persist(self):
+<i>267</i>          try:
+<i>268</i>              auto = self.flags[&#x27;auto&#x27;].isChecked()
+<i>269</i>              if not auto:
+<i>270</i>                  settings.startup(False)
+<i>271</i>              cfg = self.config()
+<i>272</i>              route = False
+<i>273</i>              if auto:
+<i>274</i>                  if not self.checked or self.checked[0]!=cfg:
+<i>275</i>                      raise Problem(&#x27;Сначала проверь подключение для автозапуска.&#x27;)
+<i>276</i>                  route = self.checked[1]
+<i>277</i>                  if QMessageBox.question(self,&#x27;Автозапуск&#x27;,&#x27;Включать пересылку при входе в Windows в канал «&#x27;+self.checked[2]+&#x27;»?&#x27;) != QMessageBox.Yes:
+<i>278</i>                      return
+<i>279</i>              settings.save(cfg, route)
+<i>280</i>              if auto:
+<i>281</i>                  settings.startup(True)
+<i>282</i>              self.note(&#x27;Настройки сохранены.&#x27;)
+<i>283</i>          except Problem as e:
+<i>284</i>              self.note(str(e))
+<i>285</i>          except Exception:
+<i>286</i>              self.note(&#x27;Ошибка сохранения. Проверь доступ к профилю Windows.&#x27;)
+<i>287</i>  
+<i>288</i>      def verify(self):
+<i>289</i>          self.checked = None
+<i>290</i>          try:
+<i>291</i>              self.launch(self.config(),None)
+<i>292</i>          except Problem as e:
+<i>293</i>              self.note(str(e))
+<i>294</i>  
+<i>295</i>      def ready(self,key,name):
+<i>296</i>          self.checked = self.worker.cfg,key,name
+<i>297</i>          self.note(&#x27;Подключение проверено • &#x27;+name+&#x27; • отправки не было.&#x27;)
+<i>298</i>  
+<i>299</i>      def begin(self):
+<i>300</i>          try:
+<i>301</i>              cfg = self.config()
+<i>302</i>              if not self.checked or self.checked[0]!=cfg:
+<i>303</i>                  raise Problem(&#x27;Сначала нажми «Проверить» для текущих настроек.&#x27;)
+<i>304</i>              _, key, name = self.checked
+<i>305</i>              mode = &#x27;Ссылка Twitch • &#x27;+cfg.twitch if cfg.twitch else &#x27;Все сообщения автора&#x27;
+<i>306</i>              if cfg.reverse:
+<i>307</i>                  mode += &#x27;\nИспользуется очередь обновлений Telegram-бота. Нужен отдельный бот.&#x27;
+<i>308</i>                  if cfg.role:
+<i>309</i>                      mode += &#x27;\nУведомить роль &#x27;+cfg.role
+<i>310</i>              if QMessageBox.question(self,self.direction.currentText(),
+<i>311</i>                  f&#x27;Канал «{name}» ({cfg.target})\n{mode}\nВключить пересылку?&#x27;) == QMessageBox.Yes:
+<i>312</i>                  self.launch(cfg,key)
+<i>313</i>          except Problem as e:
+<i>314</i>              self.note(str(e))
+<i>315</i>  
+<i>316</i>      def busy(self, active):
+<i>317</i>          for obj in [self.direction,*self.fields.values(), *self.flags.values(), self.save,self.start,self.test]:
+<i>318</i>              obj.setEnabled(not active)
+<i>319</i>          self.halt.setEnabled(active)
+<i>320</i>  
+<i>321</i>      def launch(self,cfg,route):
+<i>322</i>          self.busy(True)
+<i>323</i>          self.state.setText(&#x27;Подключение…&#x27; if route else &#x27;Проверка…&#x27;)
+<i>324</i>          w = self.worker = Worker(cfg, route)
+<i>325</i>          w.note.connect(self.note)
+<i>326</i>          w.status.connect(self.state.setText)
+<i>327</i>          w.preview.connect(self.show_post)
+<i>328</i>          w.verified.connect(self.ready)
+<i>329</i>          w.finished.connect(self.finished)
+<i>330</i>          w.start()
+<i>331</i>  
+<i>332</i>      def finished(self):
+<i>333</i>          self.worker = None
+<i>334</i>          self.busy(False)
+<i>335</i>          self.state.setText(&#x27;Остановлено&#x27;)
+<i>336</i>          if self.quitting:
+<i>337</i>              QTimer.singleShot(0,self.close)
+<i>338</i>  
+<i>339</i>      def stop(self):
+<i>340</i>          if self.worker:
+<i>341</i>              self.worker.stop.set()
+<i>342</i>              self.state.setText(&#x27;Остановка…&#x27;)
+<i>343</i>  
+<i>344</i>      def quit_now(self):
+<i>345</i>          self.quitting = True
+<i>346</i>          self.close()
+<i>347</i>  
+<i>348</i>      def closeEvent(self,event):
+<i>349</i>          if self.worker:
+<i>350</i>              event.ignore()
+<i>351</i>              if not self.quitting and QSystemTrayIcon.isSystemTrayAvailable():
+<i>352</i>                  self.hide()
+<i>353</i>              else:
+<i>354</i>                  self.quitting = True
+<i>355</i>                  self.stop()
+<i>356</i>          else:
+<i>357</i>              self.tray.hide()
+<i>358</i>              event.accept()
+<i>359</i>              QApplication.quit()
+<i>360</i>  
+<i>361</i>  
+<i>362</i>  if __name__ == &#x27;__main__&#x27;:
+<i>363</i>      app = QApplication(sys.argv)
+<i>364</i>      app.setStyle(&#x27;Fusion&#x27;)
+<i>365</i>      app.setStyleSheet(STYLE)
+<i>366</i>      app.setWindowIcon(QIcon(str(ICON)))
+<i>367</i>      settings.ROOT.mkdir(parents=True,exist_ok=True)
+<i>368</i>      lock = QLockFile(str(settings.ROOT/&#x27;running.lock&#x27;))
+<i>369</i>      lock.setStaleLockTime(0)
+<i>370</i>      if not lock.tryLock(0):
+<i>371</i>          QMessageBox.information(None,&#x27;YuukaBridge&#x27;,&#x27;Приложение уже открыто или профиль занят. Проверь трей.&#x27;)
+<i>372</i>          sys.exit()
+<i>373</i>      window = Window()
+<i>374</i>      if not window.worker or not QSystemTrayIcon.isSystemTrayAvailable():
+<i>375</i>          window.show()
+<i>376</i>      sys.exit(app.exec())</pre></details>
+<h2 id="keys">07 · Где находятся секреты</h2>
+<p>Токен даёт возможность выполнять операции от имени бота. Маскировка символов в поле защищает только от случайного взгляда. Кнопка сохранения превращает Config в словарь, затем в JSON и байты. CryptProtectData шифрует их средствами Windows в контексте текущего пользователя. При чтении порядок обратный. Запись через временный файл уменьшает вероятность потери старых настроек при сбое.</p>
+<p>Программа с доступом к тому же профилю может воспользоваться теми же средствами расшифровки. Поэтому не передавай файлы настроек или дампы процесса. При переносе на другой компьютер введи токены заново. Предоставляй ботам только нужные права. Сетевые адреса зафиксированы в network.py. Файл базы содержит служебные ID и хеши.</p>
+<p>Автозапуск включается явно. В раздел Run текущего пользователя записывается путь к программе с параметром --startup. Токенов в командной строке нет. После перемещения файла пересохрани автозапуск. При обычном открытии EXE автоматической отправки нет.</p>
+<details><summary>Читать settings.py · 45 строк</summary><pre><i>  1</i>  import json
+<i>  2</i>  import os
+<i>  3</i>  import sys
+<i>  4</i>  import winreg
+<i>  5</i>  from dataclasses import asdict
+<i>  6</i>  from pathlib import Path
+<i>  7</i>  from subprocess import list2cmdline
+<i>  8</i>  
+<i>  9</i>  import win32crypt
+<i> 10</i>  
+<i> 11</i>  ROOT = Path(os.environ[&#x27;LOCALAPPDATA&#x27;]) / &#x27;YuukaBridge&#x27;
+<i> 12</i>  RUN = r&#x27;Software\Microsoft\Windows\CurrentVersion\Run&#x27;
+<i> 13</i>  
+<i> 14</i>  
+<i> 15</i>  def save(cfg, auto, root=ROOT):
+<i> 16</i>      root.mkdir(exist_ok=True, parents=True)
+<i> 17</i>      raw = json.dumps([asdict(cfg), auto]).encode()
+<i> 18</i>      encrypted = win32crypt.CryptProtectData(raw, &#x27;YuukaBridge&#x27;, None, None, None, 1)
+<i> 19</i>      temp = root / &#x27;settings.tmp&#x27;
+<i> 20</i>      temp.write_bytes(encrypted)
+<i> 21</i>      temp.replace(root / &#x27;settings.bin&#x27;)
+<i> 22</i>  
+<i> 23</i>  
+<i> 24</i>  def load(root=ROOT):
+<i> 25</i>      path = root / &#x27;settings.bin&#x27;
+<i> 26</i>      if not path.exists():
+<i> 27</i>          return {}, False
+<i> 28</i>      data = win32crypt.CryptUnprotectData(path.read_bytes(), None, None, None, 1)[1]
+<i> 29</i>      return json.loads(data)
+<i> 30</i>  
+<i> 31</i>  
+<i> 32</i>  def startup(enabled):
+<i> 33</i>      command = [sys.executable]
+<i> 34</i>      if not getattr(sys, &#x27;frozen&#x27;, False):
+<i> 35</i>          command.append(str(Path(__file__).with_name(&#x27;app.py&#x27;)))
+<i> 36</i>      with winreg.CreateKey(winreg.HKEY_CURRENT_USER, RUN) as key:
+<i> 37</i>          if enabled:
+<i> 38</i>              winreg.SetValueEx(key, &#x27;YuukaBridge&#x27;, 0, winreg.REG_SZ,
+<i> 39</i>                                list2cmdline(command + [&#x27;--startup&#x27;]))
+<i> 40</i>          else:
+<i> 41</i>              try:
+<i> 42</i>                  winreg.DeleteValue(key, &#x27;YuukaBridge&#x27;)
+<i> 43</i>              except FileNotFoundError:
+<i> 44</i>                  pass
+<i> 45</i>  </pre></details>
+<h2 id="test">08 · Как доказать, что всё работает</h2>
+<p>Тесты разделены по границе проверки. В test_bridge временная SQLite настоящая, а объект API подменён. Mock запоминает обращения. Например, test_edit меняет текст при том же ID и проверяет, что третий аргумент равен 81, то есть номеру созданного ранее поста. test_uncertain специально создаёт таймаут и проверяет число вызовов. test_dpapi действительно шифрует и расшифровывает вымышленные значения.</p>
+<p>В test_window создаются настоящее окно, кнопки и рабочий поток. Подменяются сетевые ответы, диалог подтверждения и задержка. Тест получает условный JPG и сверяет байты файла и тег жирного времени в запросе. Эти байты не являются настоящим фото. Принятие файла сервисом, реальные права, сетевые ограничения, поведение автозапуска после входа и внешний вид поста в Telegram проверяются отдельно.</p>
+<p>В README есть команды для запуска. Например, <code>python -m unittest test_bridge.Tests.test_edit -v</code> запускает один сценарий. Сборка PyInstaller включает интерпретатор Python, модули, библиотеки Qt и значок. При старте onefile распаковывает компоненты во временную папку. Поэтому запуск может занять несколько секунд. Исходный код можно изучать и запускать отдельно.</p>
+<details><summary>Читать test_bridge.py · 132 строк</summary><pre><i>  1</i>  import tempfile
+<i>  2</i>  import time
+<i>  3</i>  import unittest
+<i>  4</i>  from dataclasses import replace
+<i>  5</i>  from pathlib import Path
+<i>  6</i>  from unittest.mock import Mock
+<i>  7</i>  
+<i>  8</i>  import requests
+<i>  9</i>  import settings
+<i> 10</i>  from bridge import Config, SAMPLE, Relay, render, matches, prepare, Problem, Rejected
+<i> 11</i>  from network import Api
+<i> 12</i>  
+<i> 13</i>  C = Config(&#x27;x&#x27;*55,&#x27;1&#x27;*18,&#x27;2&#x27;*18,&#x27;123:&#x27;+&#x27;y&#x27;*35,&#x27;@example&#x27;,&#x27;yuukasan_&#x27;)
+<i> 14</i>  F = dict(content_type=&#x27;image/jpeg&#x27;, id=&#x27;41&#x27;, filename=&#x27;fox.jpg&#x27;, size=120,
+<i> 15</i>           url=&#x27;https://cdn.discordapp.com/attachments/1/fox.jpg&#x27;)
+<i> 16</i>  
+<i> 17</i>  
+<i> 18</i>  def msg(offset=0, **changes):
+<i> 19</i>      snowflake = ((int(time.time()*1000)-1420070400000) &lt;&lt; 22) + offset
+<i> 20</i>      return dict(dict(id=str(snowflake), author={&#x27;id&#x27;:C.author}, content=SAMPLE), **changes)
+<i> 21</i>  
+<i> 22</i>  
+<i> 23</i>  class Tests(unittest.TestCase):
+<i> 24</i>      def setUp(self):
+<i> 25</i>          self.tmp = tempfile.TemporaryDirectory()
+<i> 26</i>          self.addCleanup(self.tmp.cleanup)
+<i> 27</i>          self.root = Path(self.tmp.name)
+<i> 28</i>          self.api = Mock()
+<i> 29</i>          self.api.publish.return_value = 81
+<i> 30</i>          self.r = self.open(C)
+<i> 31</i>          self.old = msg(-100)
+<i> 32</i>          self.new = msg(100)
+<i> 33</i>          self.r.scan([self.old], True)
+<i> 34</i>  
+<i> 35</i>      def open(self,cfg):
+<i> 36</i>          r = Relay(self.root/&#x27;test.db&#x27;,&#x27;a&#x27;,cfg,self.api,Mock())
+<i> 37</i>          self.addCleanup(r.db.close)
+<i> 38</i>          return r
+<i> 39</i>  
+<i> 40</i>      def test_format(self):
+<i> 41</i>          body = render(SAMPLE+&#x27; &lt;script&gt; &amp; @here&#x27;)
+<i> 42</i>          self.assertIn(&#x27;&lt;b&gt;17:10 по МСК&lt;/b&gt;&#x27;,body)
+<i> 43</i>          self.assertNotIn(&#x27;@&#x27;,body)
+<i> 44</i>          self.assertIn(&#x27;&amp;lt;script&amp;gt; &amp;amp;&#x27;,body)
+<i> 45</i>  
+<i> 46</i>      def test_filter(self):
+<i> 47</i>          self.assertTrue(matches(self.new,C))
+<i> 48</i>          for m in (msg(author={&#x27;id&#x27;:&#x27;1&#x27;}),msg(webhook_id=&#x27;3&#x27;),msg(content=SAMPLE.replace(&#x27;yuukasan_&#x27;, &#x27;yuukasan_2&#x27;))):
+<i> 49</i>              self.assertFalse(matches(m,C))
+<i> 50</i>  
+<i> 51</i>      def test_history_and_restart(self):
+<i> 52</i>          self.api.publish.assert_not_called()
+<i> 53</i>          self.r.scan([self.new,self.old])
+<i> 54</i>          self.r.scan([self.new])
+<i> 55</i>          self.open(C).scan([self.new],True)
+<i> 56</i>          self.api.publish.assert_called_once()
+<i> 57</i>  
+<i> 58</i>      def test_edit(self):
+<i> 59</i>          self.r.scan([self.new])
+<i> 60</i>          self.new[&#x27;content&#x27;] += &#x27;!&#x27;
+<i> 61</i>          self.r.scan([self.new])
+<i> 62</i>          self.assertEqual(self.api.publish.call_args.args[2],81)
+<i> 63</i>  
+<i> 64</i>      def test_missed(self):
+<i> 65</i>          self.open(replace(C,catchup=True)).scan([self.new],True)
+<i> 66</i>          self.api.publish.assert_called_once()
+<i> 67</i>  
+<i> 68</i>      def test_skip(self):
+<i> 69</i>          self.open(C).scan([self.new],True)
+<i> 70</i>          self.api.publish.assert_not_called()
+<i> 71</i>  
+<i> 72</i>      def test_old(self):
+<i> 73</i>          self.r.last = 0
+<i> 74</i>          self.r.scan([msg(id=&#x27;12345&#x27;)])
+<i> 75</i>          self.api.publish.assert_not_called()
+<i> 76</i>  
+<i> 77</i>      def test_uncertain(self):
+<i> 78</i>          self.api.publish.side_effect = requests.Timeout()
+<i> 79</i>          with self.assertRaises(requests.Timeout):
+<i> 80</i>              self.r.scan([self.new])
+<i> 81</i>          self.r.scan([self.new])
+<i> 82</i>          self.api.publish.assert_called_once()
+<i> 83</i>  
+<i> 84</i>      def test_explicit_rejection(self):
+<i> 85</i>          self.api.publish.side_effect = [Rejected(&#x27;400&#x27;), 88]
+<i> 86</i>          self.r.scan([self.new])
+<i> 87</i>          self.r.scan([self.new])
+<i> 88</i>          self.assertEqual(self.api.publish.call_count,2)
+<i> 89</i>  
+<i> 90</i>      def test_attachment(self):
+<i> 91</i>          self.new[&#x27;attachments&#x27;] = [F]
+<i> 92</i>          self.r.scan([self.new])
+<i> 93</i>          self.new[&#x27;attachments&#x27;] = [dict(F,url=&#x27;new signature&#x27;)]
+<i> 94</i>          self.r.scan([self.new])
+<i> 95</i>          self.api.publish.assert_called_once()
+<i> 96</i>          self.api.download.assert_called_once_with(F)
+<i> 97</i>  
+<i> 98</i>      def test_manual(self):
+<i> 99</i>          for m in (msg(attachments=[F,F]), msg(content=&#x27;x&#x27;*1025,attachments=[F])):
+<i>100</i>              with self.assertRaises(Problem):
+<i>101</i>                  prepare(m,C)
+<i>102</i>  
+<i>103</i>      def test_dpapi(self):
+<i>104</i>          C.validate()
+<i>105</i>          settings.save(C,False,self.root)
+<i>106</i>          self.assertNotIn(C.discord.encode(), (self.root/&#x27;settings.bin&#x27;).read_bytes())
+<i>107</i>          self.assertEqual(settings.load(self.root)[0][&#x27;telegram&#x27;],C.telegram)
+<i>108</i>  
+<i>109</i>      def test_methods(self):
+<i>110</i>          api = Api(C)
+<i>111</i>          api.tg = Mock(return_value={&#x27;message_id&#x27;:7})
+<i>112</i>          for media, method in [(&#x27;photo&#x27;,&#x27;Photo&#x27;), (&#x27;video&#x27;,&#x27;Video&#x27;), (&#x27;animation&#x27;,&#x27;Animation&#x27;), (None,&#x27;Message&#x27;)]:
+<i>113</i>              data = (media,(&#x27;a&#x27;,b&#x27;file&#x27;)) if media else None
+<i>114</i>              api.publish(&#x27;hello&#x27;,data,None)
+<i>115</i>              self.assertEqual(api.tg.call_args.args[0],&#x27;send&#x27;+method)
+<i>116</i>              api.publish(&#x27;hi&#x27;,data,7)
+<i>117</i>              self.assertEqual(api.tg.call_args.args[0],&#x27;editMessageMedia&#x27; if data else &#x27;editMessageText&#x27;)
+<i>118</i>  
+<i>119</i>      def test_access(self):
+<i>120</i>          api = Api(C)
+<i>121</i>          api.tg = Mock(side_effect=[{&#x27;id&#x27;:1},{&#x27;type&#x27;:&#x27;channel&#x27;,&#x27;id&#x27;:-100,&#x27;title&#x27;:&#x27;T&#x27;},{}])
+<i>122</i>          with self.assertRaises(Problem):
+<i>123</i>              api.check()
+<i>124</i>  
+<i>125</i>      def test_urls(self):
+<i>126</i>          with self.assertRaises(Problem):
+<i>127</i>              Api(C).download(dict(F,url=&#x27;https://example.com/fox.jpg&#x27;))
+<i>128</i>  
+<i>129</i>  
+<i>130</i>  if __name__ == &#x27;__main__&#x27;:
+<i>131</i>      unittest.main()
+<i>132</i>  </pre></details><details><summary>Читать test_window.py · 80 строк</summary><pre><i>  1</i>  &quot;&quot;&quot;Проверка цепочки от кнопки до запроса Telegram, без внешнего трафика.&quot;&quot;&quot;
+<i>  2</i>  import time
+<i>  3</i>  import tempfile
+<i>  4</i>  import unittest
+<i>  5</i>  from unittest.mock import patch, Mock
+<i>  6</i>  from pathlib import Path
+<i>  7</i>  
+<i>  8</i>  from app import QApplication, Window, QMessageBox, settings
+<i>  9</i>  from test_bridge import C, msg, F
+<i> 10</i>  
+<i> 11</i>  
+<i> 12</i>  class WindowTest(unittest.TestCase):
+<i> 13</i>      def test_pipeline(self):
+<i> 14</i>          app = QApplication.instance() or QApplication([])
+<i> 15</i>          old = msg()
+<i> 16</i>          new = msg(100,attachments=[F])
+<i> 17</i>          history = [old]
+<i> 18</i>          calls = []
+<i> 19</i>  
+<i> 20</i>          def response(data):
+<i> 21</i>              r = Mock(status_code=200)
+<i> 22</i>              r.json.return_value = data
+<i> 23</i>              return r
+<i> 24</i>  
+<i> 25</i>          def post(url, **kwargs):
+<i> 26</i>              method = url.split(&#x27;/&#x27;)[-1]
+<i> 27</i>              calls.append((method, kwargs))
+<i> 28</i>              result = {&#x27;getMe&#x27;:{&#x27;id&#x27;:7},&#x27;getChat&#x27;:{&#x27;id&#x27;:-100,&#x27;type&#x27;:&#x27;channel&#x27;,&#x27;title&#x27;:&#x27;Example&#x27;},
+<i> 29</i>                        &#x27;getChatMember&#x27;:{&#x27;can_post_messages&#x27;:True},&#x27;sendPhoto&#x27;:{&#x27;message_id&#x27;:22}}
+<i> 30</i>              return response({&#x27;ok&#x27;:True,&#x27;result&#x27;:result[method]})
+<i> 31</i>  
+<i> 32</i>          def get(url, **kwargs):
+<i> 33</i>              if url == F[&#x27;url&#x27;]:
+<i> 34</i>                  r = response(None)
+<i> 35</i>                  r.iter_content.return_value = [b&#x27;test bytes&#x27;]
+<i> 36</i>                  r.__enter__ = Mock(return_value=r)
+<i> 37</i>                  r.__exit__ = Mock(return_value=False)
+<i> 38</i>                  return r
+<i> 39</i>              return response(history.copy())
+<i> 40</i>  
+<i> 41</i>          def until(predicate):
+<i> 42</i>              end = time.time()+6
+<i> 43</i>              while not predicate() and time.time()&lt;end:
+<i> 44</i>                  app.processEvents()
+<i> 45</i>                  time.sleep(.02)
+<i> 46</i>              self.assertTrue(predicate())
+<i> 47</i>  
+<i> 48</i>          def quick_wait(event, timeout):
+<i> 49</i>              time.sleep(.1)
+<i> 50</i>              return event.is_set()
+<i> 51</i>  
+<i> 52</i>          from threading import Event
+<i> 53</i>          class FastEvent(Event):
+<i> 54</i>              wait = quick_wait
+<i> 55</i>  
+<i> 56</i>          with tempfile.TemporaryDirectory() as root, patch.object(settings,&#x27;ROOT&#x27;,Path(root)), \
+<i> 57</i>                  patch.object(settings,&#x27;load&#x27;,return_value=({},False)), \
+<i> 58</i>                  patch(&#x27;requests.Session.get&#x27;,side_effect=get),patch(&#x27;requests.Session.post&#x27;,side_effect=post), \
+<i> 59</i>                  patch(&#x27;app.Event&#x27;,FastEvent),patch.object(QMessageBox,&#x27;question&#x27;,return_value=QMessageBox.Yes):
+<i> 60</i>              w = Window()
+<i> 61</i>              try:
+<i> 62</i>                  for k, field in w.fields.items():
+<i> 63</i>                      field.setText(getattr(C,k))
+<i> 64</i>                  w.test.click()
+<i> 65</i>                  until(lambda:w.worker is None)
+<i> 66</i>                  self.assertIsNotNone(w.checked)
+<i> 67</i>                  self.assertIn(&#x27;Шрека&#x27;,w.preview.toPlainText())
+<i> 68</i>                  self.assertEqual(len(calls),3)
+<i> 69</i>                  w.start.click()
+<i> 70</i>                  until(lambda:&#x27;История пропущена&#x27; in w.log.toPlainText())
+<i> 71</i>                  history.insert(0,new)
+<i> 72</i>                  until(lambda:&#x27;Опубликовано&#x27; in w.log.toPlainText())
+<i> 73</i>                  self.assertEqual(calls[-1][0],&#x27;sendPhoto&#x27;)
+<i> 74</i>                  self.assertEqual(calls[-1][1][&#x27;files&#x27;][&#x27;photo&#x27;][1], b&#x27;test bytes&#x27;)
+<i> 75</i>                  self.assertIn(&#x27;&lt;b&gt;17:10&#x27;,calls[-1][1][&#x27;data&#x27;][&#x27;caption&#x27;])
+<i> 76</i>              finally:
+<i> 77</i>                  w.stop()
+<i> 78</i>                  until(lambda:w.worker is None)
+<i> 79</i>                  w.tray.hide()
+<i> 80</i>  </pre></details><details><summary>Читать build.ps1 · 6 строк</summary><pre><i>  1</i>  $ErrorActionPreference = &#x27;Stop&#x27;
+<i>  2</i>  Set-Location $PSScriptRoot
+<i>  3</i>  python -c &quot;from PySide6.QtWidgets import QApplication; from PySide6.QtGui import QIcon; app=QApplication([]); assert QIcon(&#x27;yuuka.svg&#x27;).pixmap(256,256).save(&#x27;yuuka.png&#x27;)&quot;
+<i>  4</i>  if ($LASTEXITCODE) {throw &#x27;Icon error&#x27;}
+<i>  5</i>  python -m PyInstaller --clean -y --windowed --onefile --name YuukaBridge --icon yuuka.png --add-data &#x27;yuuka.svg;.&#x27; --hidden-import PySide6.QtSvg app.py
+<i>  6</i>  if ($LASTEXITCODE) {throw &#x27;Build failed&#x27;}</pre></details>
+<h2>09 · Одна проверка понимания</h2>
+<aside>Юка изменила «17:10» на «17:20», автор и ссылка остались прежними, к посту прикреплена та же лиса. Какое значение программа должна передать в message_id и почему?</aside>
+<details><summary>Сверить ответ</summary>В нашем примере 87. ID 41 нужен для поиска строки в SQLite. У Telegram собственная нумерация, и его API распознает 87 в нужном канале. Изменение текста меняет отпечаток, поэтому выполняется editMessageMedia с обновлённой подписью. Это произойдёт при включённой синхронизации, пока исходник доступен в окне истории.</details>
+<p>Справочники для чтения кода — <a href="https://docs.discord.com/developers/resources/message#get-channel-messages">история Discord</a>, <a href="https://docs.discord.com/developers/reference#snowflakes">структура ID</a>, <a href="https://core.telegram.org/bots/api">Telegram Bot API</a>, <a href="https://doc.qt.io/qtforpython-6/PySide6/QtCore/QThread.html">QThread</a> и <a href="https://docs.python.org/3/library/sqlite3.html">sqlite3</a>.</p></html>
